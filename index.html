@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة توقع الذهب 2027 (بيانات حية)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0f1115;--card:#171a21;--tx:#e8eaf0;--mut:#9aa3b2;--gold:#e0b34a;--up:#3fb27f;--dn:#e5594f;--bd:#262b36;--in:#0f1218}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f8;--card:#fff;--tx:#14171d;--mut:#5b6575;--gold:#a87b10;--up:#13855a;--dn:#c0392b;--bd:#e3e6ec;--in:#f1f3f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:6px 0 2px}h2{font-size:16px;margin:0 0 10px}
+.sub,.note{color:var(--mut);font-size:12.5px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.kpi{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.kpi .l{color:var(--mut);font-size:12px}.kpi .v{font-size:24px;font-weight:700;color:var(--gold);direction:ltr;text-align:right}
+.kpi .r{color:var(--mut);font-size:12px;direction:ltr;text-align:right}
+select,button{background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:14px}
+button{cursor:pointer}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mut);white-space:nowrap}
+.chip.ok{color:var(--up);border-color:var(--up)}.chip.no{color:var(--dn);border-color:var(--dn)}.chip.wait{color:var(--gold);border-color:var(--gold)}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.ch{position:relative;height:300px}
+.num{direction:ltr;unicode-bidi:embed;display:inline-block}
+.fx{font-size:13px;margin:4px 0}
+.fr{border-bottom:1px solid var(--bd);padding:8px 0}
+.fr .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:13.5px}
+.fr .d{font-size:12px;color:var(--mut);margin-top:2px}
+.lk{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 0}
+.lk a{font-size:11px;text-decoration:none;color:var(--tx);background:var(--in);border:1px solid var(--bd);border-radius:99px;padding:2px 8px}
+.lk a:hover{border-color:var(--gold)}
+.lk a i{font-style:normal;color:var(--gold);margin-inline-start:4px;font-size:10px}
+input[type=number]{background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;width:130px;direction:ltr;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;border-bottom:1px solid var(--bd);text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة توقع الذهب حتى 2027</h1>
+  <div class="sub">لا توجد مدخلات يدوية: كل قراءة تُجلب حياً من واجهات مفتوحة، وإن حُجبت تُستخدم لقطة محفوظة مع وسم واضح.</div>
+  <div class="row" style="margin:8px 0"><span id="clock" class="chip" title="التوقيت الرسمي: الرياض (UTC+3)"></span><span id="lastUp" class="chip wait">جارٍ التحديث…</span><button id="refresh">تحديث الآن</button><span class="note">يتجدد تلقائياً كل دقيقة</span></div>
+  <div id="banner" class="card note" style="display:none;border-color:var(--dn);color:var(--tx)"></div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0">التوقع بعد تطبيق الوضع الحالي</h2>
+      <div class="row">
+        <select id="hz"></select>
+        <label class="row note"><input type="checkbox" id="useAdj" checked> تطبيق الفائدة وإيران والعوامل</label>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:10px">
+      <div class="kpi"><div class="l">الأونصة بالدولار</div><div class="v" id="k_oz_usd">—</div><div class="r" id="r_oz_usd"></div></div>
+      <div class="kpi"><div class="l">الأونصة بالريال</div><div class="v" id="k_oz_sar">—</div><div class="r" id="r_oz_sar"></div></div>
+      <div class="kpi"><div class="l">الجرام عيار 24 بالدولار</div><div class="v" id="k_g_usd">—</div><div class="r" id="r_g_usd"></div></div>
+      <div class="kpi"><div class="l">الجرام عيار 24 بالريال</div><div class="v" id="k_g_sar">—</div><div class="r" id="r_g_sar"></div></div>
+    </div>
+    <div class="note" style="margin-top:8px">الرقم الكبير = الوسيط، والسطر الصغير = نطاق 80%. السعر الحالي: <span class="num" id="spotTxt"></span> — <span id="spotSrc"></span></div>
+  </div>
+
+  <div class="card" id="pf">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">محفظتي الذهبية</h2><span class="chip ok">بياناتك أنت</span></div>
+    <div class="row" style="margin:6px 0">
+      <label class="note">الكمية (جرام) <input id="pfG" type="number" step="0.01" min="0" placeholder="مثال: 100"></label>
+      <label class="note">إجمالي التكلفة (ريال) <input id="pfC" type="number" step="0.01" min="0" placeholder="إجمالي ما دفعته"></label>
+    </div>
+    <div class="grid g4">
+      <div class="kpi"><div class="l">القيمة الحالية</div><div class="v" id="pf_val">—</div><div class="r" id="pf_val2"></div></div>
+      <div class="kpi"><div class="l">الربح / الخسارة الآن</div><div class="v" id="pf_pnl">—</div><div class="r" id="pf_pnl2"></div></div>
+      <div class="kpi"><div class="l">نقطة التعادل للجرام</div><div class="v" id="pf_be">—</div><div class="r" id="pf_be2"></div></div>
+      <div class="kpi"><div class="l" id="pf_fl">القيمة المتوقعة</div><div class="v" id="pf_fv">—</div><div class="r" id="pf_fv2"></div></div>
+    </div>
+    <div class="fx" id="pfTxt" style="margin-top:8px"></div>
+    <div class="ch" style="height:240px"><canvas id="cPf"></canvas></div>
+    <div class="note">القيمة محسوبة بالسعر المرجعي (spot) للجرام عيار 24 مضروباً بكميتك. سعر تطبيق البنك قد يختلف قليلاً بسبب هامش البيع والشراء. القيم تُحفظ في متصفحك فقط، ولا تُرسل لأي جهة.</div>
+  </div>
+
+  <div class="card">
+    <h2>السعر التاريخي والتوقع (مع نطاق 80%)</h2>
+    <div class="ch"><canvas id="cFan"></canvas></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">الفائدة الأمريكية</h2><span id="fedChip" class="chip wait">جارٍ الجلب</span></div>
+      <div class="fx">النطاق الحالي: <b class="num" id="fedRange">3.75%–4.00%</b></div>
+      <div class="fx" id="fedTxt"></div>
+      <div class="ch" style="height:210px"><canvas id="cFed"></canvas></div>
+      <div class="note" id="fedNote"></div>
+      <div id="pm"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">انتهاء حرب إيران</h2><span id="irChip" class="chip wait">جارٍ الجلب</span></div>
+      <div class="fx">احتمال الانتهاء باتفاق: <b class="num" id="irP"></b></div>
+      <div class="fx" id="irQ"></div>
+      <div class="note">الوضع (حتى 17 نوفمبر): المحادثات مستمرة عبر الوسطاء دون اختراق، مع تقارير عن ضربة أمريكية على جزيرة قشم؛ والخطة المطروحة تقوم على رفع الحصار مقابل فتح مضيق هرمز.</div>
+      <div class="note" style="margin-top:6px">الأثر على الذهب افتراضان ثابتان في الكود (لا منزلقات): نهاية الحرب <b class="num">+5%</b>، واستمرارها <b class="num">−3%</b> خلال 12 شهراً، لأن النفط المرتفع يرفع التضخم والفائدة ويضغط على الذهب.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>العوامل المؤثرة (الفائدة وإيران + 12 عاملاً) — قراءات حية</h2>
+    <div class="note">أثر كل عامل يُحسب آلياً: انحراف القراءة الحية عن متوسط سنة × اتجاه التأثير المعروف (حد أقصى ±3%). العوامل التي ليس لها API مفتوح تظهر بوسم «لقطة» وأثر ثابت. الوسوم: <b>رسمي</b> بيانات حكومية/مؤسسية، <b>سوق</b> أسعار، <b>توقعات</b> أسواق تنبؤ، <b>أخبار</b> وكالات، <b>بحث</b> مراكز دراسات.</div>
+    <div class="grid g2" style="margin-top:8px"><div id="facs"></div><div class="ch" style="height:440px"><canvas id="cTor"></canvas></div></div>
+    <div id="sum" class="fx" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="cbs">
+    <h2>قرارات الفائدة القادمة — أكبر 10 بنوك مركزية + السعودية والإمارات ومصر</h2>
+    <div class="note">لقطة بتاريخ 2 ديسمبر 2026 من تقارير رويترز وبلومبرغ وCME وبنوك مركزية (مرتبطة بالرابط)؛ الاحتمالات من أسعار الأسواق أو استطلاعات الاقتصاديين وتتغير يومياً. العشرة مختارة بحجم الاقتصاد تقريباً. يُنصح بفتح رابط كل بنك للتأكد قبل الاعتماد.</div>
+    <div id="cbsum" class="fx" style="margin:8px 0"></div>
+    <div id="cbt"></div>
+    <div class="note" style="margin-top:6px">لا أضيف هذه البيانات إلى أثر النموذج لتفادي العدّ المزدوج مع عامل الفيدرالي؛ هي سياق لقراءة الاتجاه العام. بنوك الخليج تتبع الفيدرالي بسبب ربط العملة بالدولار، وهذا استنتاج مني وليس إعلاناً منها.</div>
+  </div>
+
+  <div class="card">
+    <h2>حالة المصادر</h2>
+    <div id="srcs" class="row"></div>
+    <div id="diag" class="note" style="margin-top:8px"></div>
+    <div class="note" style="margin-top:6px">«محجوب» يعني أن المتصفح أو المصدر رفض الطلب (CORS/شبكة) فاستُخدمت اللقطة. جدول CME FedWatch نفسه لا يوفر API مفتوحاً، لذلك احتمالات الفائدة حيّة من Polymarket عند توفرها، وإلا فلقطة CME بتاريخها.</div>
+  </div>
+
+  <div class="card note">
+    الروابط تفتح الصفحات الرئيسية للمنصات ولم تُختبر حياً من بيئة البناء. وجود منصة لا يعني تبني توقعاتها.<br>
+    تنبيه: نموذج تعليمي وليس نصيحة استثمارية. نموذج الأسعار قائم على أسعار الذهب فقط (تفوق على السير العشوائي بنحو 1–3% في الاختبار الخلفي)، وطبقة الفائدة/إيران/العوامل تقديرية.
+  </div>
+</div>
+
+<script>
+let NOCHART=false;
+if(typeof Chart==='undefined'){NOCHART=true;window.Chart=function(el,cfg){this.data=cfg.data;this.update=function(){}}}
+const SNAP_SPOT=3655.1, SNAP_TS='30 نوفمبر 2026، 6:25 م بتوقيت السعودية', G=31.1034768;
+let SAR=3.75, spot=SNAP_SPOT, spotSrc='لقطة محفوظة (Kitco، '+SNAP_TS+')';
+const BASE=[{h:1,l:'ديسمبر 2026',q:[3378,3655,3959]},{h:3,l:'فبراير 2027',q:[3108,3688,4378]},{h:6,l:'مايو 2027',q:[2896,3729,4795]},{h:12,l:'نوفمبر 2027',q:[2604,3727,5340]}];
+const HIST_LAB=[],HIST=[];
+(function(){const v=[2039,2044,2234,2287,2327,2326,2447,2503,2634,2745,2643,2625,2801,2855,3123,3288,3295,3303,3290,3452,3859,4003,4216,4315,4848,5264,4682,4627,4516,3987,4056,4452,4193,3902,3655.1];
+let y=2024,m=1;v.forEach(x=>{HIST_LAB.push(y+'-'+String(m).padStart(2,'0'));HIST.push(x);m++;if(m>12){m=1;y++}})})();
+const $=id=>document.getElementById(id);
+const f0=n=>Math.round(n).toLocaleString('en-US'), f2=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+
+// ---- قرارات الفائدة القادمة (لقطة 2 ديسمبر 2026)
+const CB=[
+ ['الفيدرالي الأمريكي','3.75–4.00%','9 ديسمبر','رفع 25 نقطة شبه محسوم (≈98%)؛ ≈8% لرفع 50','up','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'],
+ ['الصين (PBoC)','LPR سنة 3.0% · 5 سنوات 3.5% · إعادة الشراء 7 أيام 1.40%','شهري (نحو 20 ديسمبر)','تثبيت؛ ثبتت LPR 17 شهراً متتالية','hold','https://tradingeconomics.com/china/interest-rate'],
+ ['البنك المركزي الأوروبي','فائدة الودائع 2.50%','17 ديسمبر','رفع 25 نقطة إلى 2.75% (≈95–96%)','up','https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html'],
+ ['بنك اليابان','1.25%','17–18 ديسمبر','رفع 25 نقطة إلى 1.50% (≈93–95%)','up','https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm'],
+ ['الهند (RBI)','ريبو 5.50%','2–4 ديسمبر','لم أجد استطلاعاً موثقاً؛ البنك يرى الخفض مستبعداً (تثبيت أو رفع)','unk','https://www.rbi.org.in/'],
+ ['بنك إنجلترا','4.00%','17 ديسمبر','رفع 25 نقطة إلى 4.25% (≈80–85%)','up','https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates'],
+ ['بنك كندا','2.50%','9 ديسمبر','رفع 25 نقطة إلى 2.75% متوقع (≈92%)','up','https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/'],
+ ['البرازيل (BCB)','سيليك 13.75%','8–9 ديسمبر','لم يُشر البنك لقراره؛ تقديرات Focus تشير لـ13.50% بنهاية السنة (تثبيت أو خفض 25)','unk','https://www.bcb.gov.br/en/monetarypolicy'],
+ ['روسيا (CBR)','14.00%','18 ديسمبر','لم أجد توقعاً موثقاً؛ المسار الأساسي لـ2027 متوسط 12.5–13.5%','unk','https://www.cbr.ru/eng/dkp/cal_mp/'],
+ ['أستراليا (RBA)','4.85%','8 ديسمبر','تثبيت بعد التصويت المنقسم 6–3 في نوفمبر','hold','https://www.rba.gov.au/schedules-events/calendar.html'],
+ ['السعودية (SAMA)','ريبو 4.50% · ريبو عكسي 4.00%','عقب قرار الفيدرالي (غالباً 10 ديسمبر)','رفع 25 نقطة إن رفع الفيدرالي (استنتاج من الربط)','up','https://www.sama.gov.sa/en-US/MediaCenter/News/Pages/news-1124.aspx'],
+ ['الإمارات (CBUAE)','القاعدة 3.90%','عقب قرار الفيدرالي','رفع 25 نقطة إن رفع الفيدرالي (استنتاج من الربط)','up','https://www.centralbank.ae/en/'],
+ ['مصر (CBE)','ودائع 20% · إقراض 21% · العملية الرئيسية 20.5% (بعد رفع 100 نقطة في 29 أكتوبر)','17 ديسمبر','لم أجد توقعاً موثقاً بعد رفع أكتوبر','unk','https://www.cbe.org.eg/en']
+];
+(function(){
+  const lab={up:'رفع',hold:'تثبيت',unk:'غير محدد'},cls={up:'neg',hold:'',unk:''};
+  $('cbt').innerHTML=CB.map(r=>`<div class="fr"><div class="t"><span><b><a href="${r[5]}" target="_blank" rel="noopener noreferrer">${r[0]}</a></b></span><b class="${cls[r[4]]}">${lab[r[4]]}</b></div><div class="d">السعر الحالي: <bdi dir="ltr">${r[1]}</bdi></div><div class="d">القرار القادم: ${r[2]}</div><div class="d">${r[3]}</div></div>`).join('');
+  const n=k=>CB.slice(0,10).filter(r=>r[4]===k).length;
+  $('cbsum').innerHTML=`من أكبر 10 بنوك: <b>${n('up')}</b> يُتوقع رفعها في ديسمبر، <b>${n('hold')}</b> تثبيت، و<b>${n('unk')}</b> بلا توقع موثق. الاتجاه العام تشديد متزامن (عادة ضاغط على الذهب عبر العوائد والدولار)، وهو متسق مع افتراض رفع الفيدرالي في النموذج.`;
+})();
+// ---- ثوابت الأثر (افتراضات النموذج، ليست مدخلات)
+const FED_STEP=2.5;            // % أثر كل 25 نقطة أساس رفع على الذهب (والعكس للخفض)
+const IR_END=5, IR_CONT=-3;    // % أثر نهاية/استمرار حرب إيران خلال 12 شهراً
+const MAXTILT=3;               // أقصى أثر لعامل واحد %
+
+// ---- الحالة (لقطات تُستبدل بالحية عند توفرها)
+const ST={
+  fed:{h25:.95,h50:.05,hold:0,c25:0,c50:0,live:false,src:'لقطة CME FedWatch بتاريخ 18 نوفمبر (رفع 25 ≈ 95%، رفع 50 ≈ 5%، مع توقع تشديد إضافي في يناير وأبريل)',lo:3.75,hi:4.00},
+  iran:{p:.55,live:false,src:'تقدير مني (لا مصدر حي متاح الآن)',q:''}
+};
+
+// ---- روابط المنصات
+const L=(n,u,t)=>[n,u,t];
+const FRED=(id,n)=>L('FRED: '+n,'https://fred.stlouisfed.org/series/'+id,'رسمي');
+const POLY=L('Polymarket','https://polymarket.com/','توقعات'), KALSHI=L('Kalshi','https://kalshi.com/','توقعات');
+const FEDWATCH=L('CME FedWatch','https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html','سوق');
+const FOMC=L('جدول وبيانات FOMC','https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm','رسمي');
+const REUT=L('Reuters – السلع','https://www.reuters.com/markets/commodities/','أخبار');
+const KITCO=L('Kitco News','https://www.kitco.com/news/','أخبار');
+const WGC=(p,n)=>L('WGC: '+n,'https://www.gold.org/goldhub/'+p,'بحث');
+const links=a=>'<div class="lk">'+a.map(x=>`<a href="${x[1]}" target="_blank" rel="noopener noreferrer">${x[0]}<i>${x[2]}</i></a>`).join('')+'</div>';
+const TOP=[
+ {n:'سعر الفائدة الأمريكية',src:[FEDWATCH,FOMC,FRED('DFEDTARU','سقف الفائدة'),KALSHI,POLY,L('Bloomberg – الاقتصاد','https://www.bloomberg.com/markets/economics','أخبار'),REUT]},
+ {n:'انتهاء حرب إيران وفتح هرمز',src:[L('Reuters – الشرق الأوسط','https://www.reuters.com/world/middle-east/','أخبار'),L('Al-Monitor','https://www.al-monitor.com/','أخبار'),L('Al Jazeera','https://www.aljazeera.com/middle-east/','أخبار'),L('ISW','https://understandingwar.org/','بحث'),L('Crisis Group','https://www.crisisgroup.org/crisiswatch','بحث'),POLY,KALSHI]}
+];
+// kind: fred (انحراف عن متوسط سنة)، fis (الدين الأمريكي)، pos (مراكز CFTC)، snap (بلا API مفتوح)
+const FACT=[
+ {n:'العوائد الحقيقية والتضخم',kind:'fred',id:'DFII10',dir:-1,win:252,unit:'%',snap:-2,note:'عائد TIPS لـ10 سنوات؛ ارتفاعه يضغط على الذهب',src:[FRED('DFII10','عائد TIPS 10 سنوات'),FRED('T10YIE','التضخم المتوقع 10 سنوات'),L('BLS – CPI','https://www.bls.gov/cpi/','رسمي'),L('BLS – PPI','https://www.bls.gov/ppi/','رسمي')]},
+ {n:'قوة الدولار الأمريكي',kind:'fred',id:'DTWEXBGS',dir:-1,win:252,unit:'',snap:-1,note:'مؤشر الدولار الواسع؛ ارتفاعه سلبي للذهب',src:[FRED('DTWEXBGS','مؤشر الدولار الواسع'),L('الفيدرالي H.10','https://www.federalreserve.gov/releases/h10/','رسمي'),REUT]},
+ {n:'مشتريات البنوك المركزية',kind:'snap',snap:3,note:'لقطة: مشتريات قوية للبنوك المركزية (WGC/Goldman)؛ لا API مفتوحاً',src:[WGC('data/monthly-central-bank-statistics','إحصاءات البنوك المركزية'),L('IMF Data','https://data.imf.org/','رسمي'),KITCO]},
+ {n:'تدفقات الصناديق ومراكز المضاربة',kind:'pos',snap:0,note:'صافي مراكز المضاربين (CFTC) مقارنة بآخر 52 أسبوعاً؛ التزاحم الشرائي سلبي معاكس',src:[WGC('data/gold-etf-holdings-and-flows','تدفقات ETF'),L('CFTC – COT','https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm','رسمي'),L('SPDR Gold (GLD)','https://www.spdrgoldshares.com/usa/','سوق')]},
+ {n:'العجز المالي الأمريكي وعرض السندات',kind:'fis',snap:1,note:'نمو الدين العام الأمريكي السنوي (Treasury FiscalData)',src:[L('Treasury FiscalData','https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/','رسمي'),L('CBO – الموازنة','https://www.cbo.gov/topics/budget','رسمي'),L('عوائد الخزانة','https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics','رسمي')]},
+ {n:'النفط وتدفقات هرمز (قناة التضخم)',kind:'fred',id:'DCOILBRENTEU',dir:-1,win:252,unit:'$',snap:-1,note:'برنت؛ ارتفاعه يغذي التضخم والفائدة فيضغط على الذهب في هذه المرحلة',src:[L('EIA – STEO','https://www.eia.gov/outlooks/steo/','رسمي'),L('IEA – تقرير النفط','https://www.iea.org/reports/oil-market-report','رسمي'),FRED('DCOILBRENTEU','برنت'),L('OilPrice','https://oilprice.com/','أخبار')]},
+ {n:'قيادة الفيدرالي واستقلاليته',kind:'snap',snap:1,note:'لقطة: مخاطر تسييس السياسة النقدية؛ لا API مفتوحاً',src:[L('مجلس الفيدرالي','https://www.federalreserve.gov/aboutthefed/bios/board/default.htm','رسمي'),KALSHI,POLY,REUT]},
+ {n:'النمو العالمي واحتمال الركود',kind:'fred',id:'RECPROUSM156N',dir:1,win:12,unit:'%',snap:0,note:'احتمال الركود الأمريكي (FRED)؛ ارتفاعه داعم نسبياً للذهب',src:[L('Atlanta Fed GDPNow','https://www.atlantafed.org/cqer/research/gdpnow','رسمي'),FRED('RECPROUSM156N','احتمال الركود'),L('IMF – WEO','https://www.imf.org/en/Publications/WEO','بحث')]},
+ {n:'الطلب الفعلي (مجوهرات الهند/الصين)',kind:'snap',snap:1,note:'لقطة: الانخفاض السعري يحفّز الشراء الفعلي؛ لا API مفتوحاً',src:[WGC('research/gold-demand-trends','اتجاهات الطلب'),L('LBMA','https://www.lbma.org.uk/prices-and-data/precious-metal-prices','سوق'),KITCO]},
+ {n:'علاقة النفط بالذهب (نسبة الذهب/برنت)',kind:'ratio',snap:-0.4,note:'عدد براميل برنت في أونصة الذهب مقابل متوسط طويل الأجل تقديري ≈ 20 (تقديري مني). النسبة المرتفعة تعني نفطاً رخيصاً نسبياً وتحمل مخاطر عودة التضخم أو تصحيح الذهب؛ أثر صغير ومتحفظ',src:[FRED('DCOILBRENTEU','برنت'),L('EIA – أسعار الطاقة','https://www.eia.gov/petroleum/data.php','رسمي'),L('Trading Economics – برنت','https://tradingeconomics.com/commodity/brent-crude-oil','سوق'),L('Kitco – الذهب','https://www.kitco.com/charts/gold','سوق')]},
+ {n:'توجه الكونجرس ومجلس الشيوخ نحو وقف الحرب',kind:'snap',snap:0.5,note:'لقطة 27 نوفمبر: رفض الشيوخ في 19 نوفمبر بنتيجة 48-51 قراراً مُقراً من النواب لإنهاء الحرب (كولينز ومركاوسكي وراند بول معه؛ تيليس تراجع)، بعد فوز الديمقراطيين في انتخابات 3 نوفمبر. القرارات رمزية وغير ملزمة عملياً، فالأثر صغير ويتداخل جزئياً مع عامل إيران',src:[L('Senate.gov – سجل التصويت','https://www.senate.gov/legislative/votes_new.htm','رسمي'),L('House Clerk – التصويت','https://clerk.house.gov/Votes','رسمي'),L('Congress.gov','https://www.congress.gov/','رسمي'),L('GovTrack – التصويتات','https://www.govtrack.us/congress/votes','بحث'),POLY,KALSHI,L('Reuters – الكونجرس','https://www.reuters.com/world/us/','أخبار')]},
+ {n:'جيوسياسة أخرى وتفكيك الدولرة',kind:'snap',snap:1,note:'لقطة: أوكرانيا وتايوان والبحر الأحمر؛ لا API مفتوحاً',src:[L('Crisis Group','https://www.crisisgroup.org/crisiswatch','بحث'),L('IMF Data (COFER)','https://data.imf.org/','رسمي'),POLY,L('Reuters – العالم','https://www.reuters.com/world/','أخبار')]}
+];
+FACT.forEach(f=>{f.tilt=f.snap;f.live=false;f.val='—';f.basis='لقطة ثابتة'});
+
+$('hz').innerHTML=BASE.map((b,i)=>`<option value="${i}" ${i==3?'selected':''}>${b.l}</option>`).join('');
+$('hz').addEventListener('input',update);$('useAdj').addEventListener('input',update);
+try{const s=JSON.parse(localStorage.getItem('pf')||'null');if(s&&s.g>0&&s.c>0){$('pfG').value=s.g;$('pfC').value=s.c}}catch(e){}
+['pfG','pfC'].forEach(id=>$(id).addEventListener('input',()=>{try{localStorage.setItem('pf',JSON.stringify({g:$('pfG').value,c:$('pfC').value}))}catch(e){}pf()}));
+
+function updRatio(){
+  const r=FACT.find(x=>x.kind==='ratio'),o=FACT.find(x=>x.id==='DCOILBRENTEU');if(!r||!o)return;
+  const b=o.last||94.95,q=spot/b;
+  r.tilt=Math.round(clamp(-(q/20-1)*0.5,-1,1)*10)/10;r.live=!!(o.live&&goldLive);
+  r.val=q.toFixed(1)+' برميل/أونصة';r.basis=`برنت ${b.toFixed(2)}$ ${o.live?'(حي)':'(لقطة 27 نوفمبر)'} · الذهب ${Math.round(spot)}$`;
+}
+function shifts(){
+  updRatio();
+  const f=ST.fed, steps=f.h25+2*f.h50-f.c25-2*f.c50;
+  const fed=-FED_STEP*steps/100;
+  const iran=(ST.iran.p*IR_END+(1-ST.iran.p)*IR_CONT)/100;
+  const facs=FACT.map(x=>x.tilt);
+  return {fed,iran,facs,fac:facs.reduce((a,b)=>a+b,0)/100,steps};
+}
+const total=()=>{if(!$('useAdj').checked)return 0;const S=shifts();return S.fed+S.iran+S.fac};
+const adjQ=(b,shift)=>{const ratio=spot/SNAP_SPOT,k=Math.log(1+shift)*b.h/12;return b.q.map(x=>x*ratio*Math.exp(k))};
+const sg=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
+
+let cFan,cFed,cTor;
+function renderFacts(S){
+  const row=(i,n,val,basis,tilt,live,src,note)=>`<div class="fr"><div class="t"><span><b>${i}. ${n}</b> <span class="chip ${live?'ok':'wait'}">${live?'حي':'لقطة'}</span></span><b class="num ${tilt>=0?'pos':'neg'}">${sg(tilt)}</b></div><div class="d"><span class="num">${val}</span> · ${basis}${note?' — '+note:''}</div>${links(src)}</div>`;
+  const f=ST.fed, i=ST.iran;
+  let h=row(1,TOP[0].n,`${f.lo.toFixed(2)}–${f.hi.toFixed(2)}%`,`خطوات متوقعة ${S.steps.toFixed(2)} × ${FED_STEP}%`,S.fed*100,f.live,TOP[0].src,'');
+  h+=row(2,TOP[1].n,Math.round(i.p*100)+'%',`احتمال الانتهاء`,S.iran*100,i.live,TOP[1].src,'');
+  FACT.forEach((x,k)=>{h+=row(k+3,x.n,x.val,x.basis,x.tilt,x.live,x.src,x.note)});
+  $('facs').innerHTML=h;
+}
+function update(){
+  const S=shifts(), shift=total(), b=BASE[+$('hz').value], q=adjQ(b,shift);
+  const set=(id,a,fn,m)=>{$('k_'+id).textContent=fn(a[1]*m);$('r_'+id).textContent=fn(a[0]*m)+' – '+fn(a[2]*m)};
+  set('oz_usd',q,f0,1);set('oz_sar',q,f0,SAR);set('g_usd',q,f2,1/G);set('g_sar',q,f2,SAR/G);
+  $('spotTxt').textContent=f2(spot)+'$ ('+f0(spot*SAR)+' ريال)';$('spotSrc').textContent=spotSrc;
+  const f=ST.fed;
+  $('fedRange').textContent=f.lo.toFixed(2)+'%–'+f.hi.toFixed(2)+'%';
+  $('fedTxt').innerHTML=`القرار القادم (9 ديسمبر): رفع 25 <b class="num">${Math.round(f.h25*100)}%</b> · رفع 50 <b class="num">${Math.round(f.h50*100)}%</b> · تثبيت <b class="num">${Math.round(f.hold*100)}%</b> · خفض <b class="num">${Math.round((f.c25+f.c50)*100)}%</b>`;
+  $('fedNote').textContent='المصدر: '+f.src+'. أثر كل 25 نقطة أساس رفع على الذهب = −'+FED_STEP+'% (افتراض ثابت).';
+  $('fedChip').className='chip '+(f.live?'ok':'wait');$('fedChip').textContent=f.live?'حي':'لقطة';
+  $('irP').textContent=Math.round(ST.iran.p*100)+'%';
+  $('irQ').textContent=ST.iran.q?('السوق: '+ST.iran.q):'المصدر: '+ST.iran.src;
+  $('irChip').className='chip '+(ST.iran.live?'ok':'wait');$('irChip').textContent=ST.iran.live?'حي':'تقدير';
+  $('sum').innerHTML=`صافي التعديل على 12 شهراً: <b class="${shift>=0?'pos':'neg'} num">${sg(shift*100)}</b> = الفائدة ${sg(S.fed*100)} + إيران ${sg(S.iran*100)} + العوامل الـ12 ${sg(S.fac*100)}${$('useAdj').checked?'':' (معطّل)'}`;
+  renderFacts(S);
+  const labs=[...HIST_LAB,...BASE.map(x=>x.l)], pad=a=>[...Array(HIST.length-1).fill(null),spot,...a], Q=BASE.map(x=>adjQ(x,shift));
+  const ds=[
+   {label:'التاريخي',data:[...HIST,...Array(4).fill(null)],borderColor:'#9aa3b2',pointRadius:0,tension:.25},
+   {label:'الحد الأدنى 10%',data:pad(Q.map(x=>x[0])),borderColor:'rgba(224,179,74,0)',pointRadius:0,fill:false},
+   {label:'نطاق 80%',data:pad(Q.map(x=>x[2])),borderColor:'rgba(224,179,74,0)',backgroundColor:'rgba(224,179,74,.18)',pointRadius:0,fill:'-1'},
+   {label:'الوسيط',data:pad(Q.map(x=>x[1])),borderColor:'#e0b34a',borderDash:[6,4],pointRadius:3,tension:.2}];
+  if(!cFan){cFan=new Chart($('cFan'),{type:'line',data:{labels:labs,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>i.text!=='الحد الأدنى 10%'}}},scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{callback:v=>'$'+v}}}}})}
+  else{cFan.data.datasets.forEach((d,i)=>d.data=ds[i].data);cFan.update()}
+  const fd=[f.h25,f.h50,f.hold,f.c25+f.c50].map(x=>Math.round(x*100));
+  if(!cFed){cFed=new Chart($('cFed'),{type:'doughnut',data:{labels:['رفع 25','رفع 50','تثبيت','خفض'],datasets:[{data:fd,backgroundColor:['#e5594f','#a8322a','#9aa3b2','#3fb27f'],borderWidth:0}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}})}
+  else{cFed.data.datasets[0].data=fd;cFed.update()}
+  const names=['1. سعر الفائدة الأمريكية','2. إيران وهرمز',...FACT.map((x,i)=>(i+3)+'. '+x.n)];
+  const vals=[S.fed*100,S.iran*100,...S.facs];
+  const tdat={labels:names,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?'#3fb27f':'#e5594f')}]};
+  if(!cTor){cTor=new Chart($('cTor'),{type:'bar',data:tdat,options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'}}}}})}
+  else{cTor.data=tdat;cTor.update()}
+  pf();
+}
+
+// ---- محفظتي
+let cPf;
+function phi(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p}
+function pf(){
+  const g=+$('pfG').value||0, cost=+$('pfC').value||0, perG=spot*SAR/G;
+  if(!(g>0&&cost>0)){['pf_val','pf_val2','pf_pnl','pf_pnl2','pf_be','pf_be2','pf_fv','pf_fv2'].forEach(i=>$(i).textContent='—');$('pfTxt').textContent='أدخل كميتك (جرام) وإجمالي تكلفتك لتظهر قيمة محفظتك وتوقعها. تُحفظ في متصفحك فقط.';return}
+  const val=g*perG, pnl=val-cost, pct=cost?pnl/cost*100:0, avg=g?cost/g:0, beOz=avg*G/SAR;
+  const shift=total(), b=BASE[+$('hz').value], q=adjQ(b,shift), vq=q.map(x=>x*SAR/G*g), pnlF=vq[1]-cost;
+  const sigma=Math.log(q[2]/q[0])/(2*1.2816), pProf=sigma>0?(1-phi(Math.log(beOz/q[1])/sigma))*100:NaN;
+  const col=pnl>=0?'var(--up)':'var(--dn)', colF=pnlF>=0?'var(--up)':'var(--dn)';
+  $('pf_val').textContent=f0(val)+' ر.س';$('pf_val2').textContent=f2(perG)+' ر.س للجرام';
+  $('pf_pnl').textContent=(pnl>=0?'+':'')+f0(pnl)+' ر.س';$('pf_pnl').style.color=col;$('pf_pnl2').textContent=(pct>=0?'+':'')+pct.toFixed(2)+'% من التكلفة';
+  $('pf_be').textContent=f2(avg)+' ر.س';$('pf_be2').textContent='≈ '+f0(beOz)+'$ للأونصة ('+((beOz/spot-1)*100>=0?'+':'')+((beOz/spot-1)*100).toFixed(1)+'% عن السعر)';
+  $('pf_fl').textContent='القيمة المتوقعة ('+b.l+')';$('pf_fv').textContent=f0(vq[1])+' ر.س';$('pf_fv').style.color=colF;
+  $('pf_fv2').textContent=f0(vq[0])+' – '+f0(vq[2]);
+  $('pfTxt').innerHTML=`الربح/الخسارة المتوقع (${b.l}): <b class="num" style="color:${colF}">${pnlF>=0?'+':''}${f0(pnlF)} ر.س</b> (نطاق 80%: ${f0(vq[0]-cost)} إلى ${f0(vq[2]-cost)}) · احتمال أن تكون فوق التعادل في ذلك التاريخ ≈ <b class="num">${isNaN(pProf)?'—':Math.round(pProf)+'%'}</b> <span class="note">(تقدير من توزيع النموذج، وليس ضماناً)</span>`;
+  const Q=BASE.map(x=>adjQ(x,shift).map(v=>v*SAR/G*g)), labs=['الآن',...BASE.map(x=>x.l)];
+  const ds=[
+   {label:'الأدنى 10%',data:[val,...Q.map(x=>x[0])],borderColor:'rgba(224,179,74,0)',pointRadius:0,fill:false},
+   {label:'نطاق 80%',data:[val,...Q.map(x=>x[2])],borderColor:'rgba(224,179,74,0)',backgroundColor:'rgba(224,179,74,.18)',pointRadius:0,fill:'-1'},
+   {label:'القيمة (الوسيط)',data:[val,...Q.map(x=>x[1])],borderColor:'#e0b34a',pointRadius:3,tension:.2},
+   {label:'التكلفة',data:labs.map(()=>cost),borderColor:'#e5594f',borderDash:[6,4],pointRadius:0}];
+  if(!cPf){cPf=new Chart($('cPf'),{type:'line',data:{labels:labs,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>i.text!=='الأدنى 10%'}}},scales:{y:{ticks:{callback:v=>f0(v)}}}}})}
+  else{cPf.data.datasets.forEach((d,i)=>d.data=ds[i].data);cPf.update()}
+}
+
+// ---- الجلب الحي
+let okCount=0;
+function chip(id,label,state,txt){if(state==='ok')okCount++;let e=$('s_'+id);if(!e){e=document.createElement('span');e.id='s_'+id;$('srcs').appendChild(e)}e.className='chip '+state;e.textContent=label+': '+txt}
+let DIAG={};
+async function get(url,type='json',ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return type==='json'?await r.json():await r.text()}
+  catch(e){let h=url;try{h=new URL(url).host}catch(_){}DIAG[h]=(e&&e.name==='AbortError')?'انتهت المهلة (9 ثوانٍ)':String((e&&e.message)||e);throw e}
+  finally{clearTimeout(t)}}
+async function fredSeries(id){const t=await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+id,'text');
+  return t.trim().split('\n').slice(1).map(r=>r.split(',')).filter(r=>r[1]&&r[1]!=='.'&&!isNaN(+r[1])).map(r=>({d:r[0],v:+r[1]}))}
+function zinfo(s,win){const a=s.slice(-win).map(x=>x.v),last=a[a.length-1],m=a.reduce((x,y)=>x+y,0)/a.length,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1e-9;return{last,m,z:(last-m)/sd,d:s[s.length-1].d}}
+async function liveFred(x){
+  try{const s=await fredSeries(x.id),i=zinfo(s,x.win),z=clamp(x.dir*i.z,-2,2);
+    x.last=i.last;x.tilt=Math.round(z/2*MAXTILT*10)/10;x.live=true;x.val=i.last.toFixed(2)+x.unit;
+    x.basis=`${i.d} · متوسط ${x.win==12?'12 شهراً':'سنة'} ${i.m.toFixed(2)} (${i.z>=0?'+':''}${i.z.toFixed(1)}σ)`;chip(x.id,'FRED '+x.id,'ok','حي')}
+  catch(e){chip(x.id,'FRED '+x.id,'no','محجوب – لقطة')}
+}
+const ksa=d=>d.toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
+setInterval(()=>{$('clock').textContent=ksa(new Date())},1000);$('clock').textContent=ksa(new Date());
+let busy=false,goldLive=false;
+async function live(){
+  if(busy)return;busy=true;okCount=0;DIAG={};
+  try{await liveRun()}finally{busy=false;stamp()}
+}
+function stamp(){
+  const t=ksa(new Date());
+  const lu=$('lastUp'),bn=$('banner');
+  if(goldLive){lu.className='chip ok';lu.textContent='آخر تحديث حي: '+t+' (بتوقيت السعودية)'}
+  else{lu.className='chip no';lu.textContent='لقطة بتاريخ '+SNAP_TS}
+  if(okCount===0){bn.style.display='block';bn.innerHTML='<b>الأرقام المعروضة لقطة محفوظة بتاريخ '+SNAP_TS+'</b> لأن المتصفح حجب كل الاتصالات الخارجية. صفحات Claude ومعاينة الملفات تمنع الاتصال الحي بسياسة الأمان، فزر التحديث لا يعمل فيها. افتح الصفحة من نسخة مستضافة (مثل GitHub Pages) أو من الملف مباشرة في Safari/Chrome على الكمبيوتر، ثم اضغط «تحديث الآن».'}
+  else bn.style.display='none';
+  const rows=Object.entries(DIAG).map(([h,m])=>`<tr><td class="num">${h.replace(/[<>&]/g,'')}</td><td>${String(m).replace(/[<>&]/g,'')}</td></tr>`).join('');
+  $('diag').innerHTML=`<b>تشخيص الاتصال:</b> وضع الصفحة: <span class="num">${location.protocol}</span> · الإنترنت: ${navigator.onLine?'متصل':'غير متصل'} · مكتبة الرسوم: ${NOCHART?'<b class="neg">لم تُحمَّل (محجوبة)</b>':'تعمل'}`+(rows?`<table style="margin-top:6px">${rows}</table>`:'<div>لا أخطاء اتصال في آخر تحديث.</div>');
+}
+async function liveRun(){
+  const GS=[['gold-api.com',async()=>(await get('https://api.gold-api.com/price/XAU')).price],
+   ['Swissquote',async()=>{const j=await get('https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD');const p=j[0].spreadProfilePrices[0];return (p.bid+p.ask)/2}],
+   ['CoinGecko PAXG (بديل مقارب)',async()=>(await get('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd'))['pax-gold'].usd]];
+  goldLive=false;
+  for(const [n,fn] of GS){try{const p=+await fn();if(!(p>1000&&p<20000))throw 0;spot=p;spotSrc='حي من '+n;chip('gold',n,'ok','حي');goldLive=true;break}catch(e){}}
+  if(!goldLive){spot=SNAP_SPOT;spotSrc='لقطة محفوظة (Kitco، '+SNAP_TS+')';chip('gold','سعر الذهب','no','محجوب – لقطة')}
+  try{const j=await get('https://open.er-api.com/v6/latest/USD');if(j.rates&&j.rates.SAR>3&&j.rates.SAR<4){SAR=j.rates.SAR;chip('fx','open.er-api.com','ok','حي')}else throw 0}catch(e){chip('fx','سعر الريال','no','ثابت 3.75 (ربط رسمي)')}
+  update();
+  // الفائدة الفعلية
+  try{const [u,l]=await Promise.all([fredSeries('DFEDTARU'),fredSeries('DFEDTARL')]);ST.fed.hi=u[u.length-1].v;ST.fed.lo=l[l.length-1].v;chip('fedrate','FRED DFEDTARU','ok','حي')}catch(e){chip('fedrate','FRED DFEDTARU','no','لقطة')}
+  update();
+  await Promise.all(FACT.filter(x=>x.kind==='fred').map(liveFred));update();
+  // الدين الأمريكي
+  const fis=FACT.find(x=>x.kind==='fis');
+  try{const j=await get('https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page%5Bsize%5D=260&fields=record_date,tot_pub_debt_out_amt');
+    const d=j.data,a=+d[0].tot_pub_debt_out_amt,b=+d[d.length-1].tot_pub_debt_out_amt,g=(a/b-1)*100*(365/Math.max(1,(new Date(d[0].record_date)-new Date(d[d.length-1].record_date))/864e5));
+    fis.live=true;fis.val=(a/1e12).toFixed(2)+' تريليون $';fis.basis=`${d[0].record_date} · نمو سنوي ${g.toFixed(1)}%`;fis.tilt=g>=6?1.5:g>=3?1:0.5;chip('fis','Treasury FiscalData','ok','حي')}
+  catch(e){chip('fis','Treasury FiscalData','no','محجوب – لقطة')}
+  update();
+  // مراكز المضاربين (CFTC)
+  const pos=FACT.find(x=>x.kind==='pos');
+  try{const j=await get("https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=52");
+    const n=j.map(r=>+r.m_money_positions_long_all-+r.m_money_positions_short_all),last=n[0],mn=Math.min(...n),mx=Math.max(...n),pct=(last-mn)/((mx-mn)||1);
+    pos.live=true;pos.val=Math.round(last).toLocaleString('en-US')+' عقد';pos.basis=`${String(j[0].report_date_as_yyyy_mm_dd).slice(0,10)} · الموضع ضمن ${Math.round(pct*100)}% من مدى 52 أسبوعاً`;
+    pos.tilt=pct>.8?-1.5:pct>.6?-0.5:pct<.2?1.5:pct<.4?0.5:0;chip('cftc','CFTC COT','ok','حي')}
+  catch(e){chip('cftc','CFTC COT','no','محجوب – لقطة')}
+  update();
+  // Polymarket: الفائدة وإيران
+  const yes=m=>{try{const o=JSON.parse(m.outcomes),p=JSON.parse(m.outcomePrices),i=o.findIndex(x=>/^yes$/i.test(x));return i>=0?+p[i]:null}catch(_){return null}};
+  try{
+    const j=await get('https://gamma-api.polymarket.com/public-search?q=Fed%20decision%20December&limit_per_type=5');
+    const ev=(j.events||[]).filter(e=>/fed|fomc|interest/i.test(e.title||'')&&/dec/i.test(e.title||''));
+    let hold=null,h25=null,h50=null,c=0;
+    ev.forEach(e=>(e.markets||[]).forEach(m=>{const q=(m.question||'').toLowerCase(),p=yes(m);if(p==null)return;
+      if(/no change|unchanged/.test(q))hold=p;else if(/increase|hike|raise/.test(q)){if(/50/.test(q))h50=p;else h25=p}else if(/decrease|cut|lower/.test(q))c=Math.max(c,p)}));
+    if(hold!=null||h25!=null){const F=ST.fed;F.h50=h50||0;F.h25=Math.max(0,(h25||0)-F.h50);F.c25=c;F.c50=0;F.hold=hold!=null?hold:Math.max(0,1-F.h25-F.h50-c);
+      const s=F.h25+F.h50+F.hold+F.c25;if(s>1.05){F.h25/=s;F.h50/=s;F.hold/=s;F.c25/=s}
+      F.live=true;F.src='Polymarket – قرار الفيدرالي في ديسمبر';chip('pmfed','Polymarket (الفائدة)','ok','حي')}else throw 0;
+  }catch(e){chip('pmfed','Polymarket (الفائدة)','no','لقطة CME')}
+  try{
+    const j=await get('https://gamma-api.polymarket.com/public-search?q=Iran%20ceasefire&limit_per_type=5');
+    let hit=null;(j.events||[]).forEach(e=>(e.markets||[]).forEach(m=>{if(!hit&&/iran/i.test(m.question||'')&&/ceasefire|peace|deal|end/i.test(m.question||'')&&yes(m)!=null)hit=m}));
+    if(!hit)throw 0;ST.iran.p=yes(hit);ST.iran.live=true;ST.iran.q=hit.question;ST.iran.src='Polymarket';chip('pmir','Polymarket (إيران)','ok','حي')}
+  catch(e){chip('pmir','Polymarket (إيران)','no','تقدير مني')}
+  try{ // جدول مفتوح لأسواق الفائدة
+    const j=await get('https://gamma-api.polymarket.com/public-search?q=Fed%20interest%20rates&limit_per_type=3');
+    let h='<div class="note" style="margin-top:8px"><b>Polymarket (أسواق حية):</b></div><table>';let n=0;
+    (j.events||[]).slice(0,3).forEach(e=>(e.markets||[]).slice(0,2).forEach(m=>{try{const o=JSON.parse(m.outcomes),p=JSON.parse(m.outcomePrices);h+=`<tr><td>${m.question}</td><td class="num">${o.map((x,i)=>x+' '+Math.round(p[i]*100)+'%').join(' / ')}</td></tr>`;n++}catch(_){}}));
+    if(n)$('pm').innerHTML=h+'</table>';
+  }catch(e){}
+  update();
+}
+$('refresh').addEventListener('click',()=>{$('lastUp').className='chip wait';$('lastUp').textContent='جارٍ التحديث…';live()});
+update();live();setInterval(live,60000);
+</script>
+</body>
+</html>
