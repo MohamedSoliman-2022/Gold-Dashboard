@@ -43,15 +43,33 @@ button{cursor:pointer}
 .lk a i{font-style:normal;color:var(--gold);margin-inline-start:4px;font-size:10px}
 input[type=number]{background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;width:130px;direction:ltr;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;border-bottom:1px solid var(--bd);text-align:right}
+
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 14px}
+.top .in{max-width:1100px;margin:0 auto}
+.top .sub{display:none}.top h1{font-size:17px;margin:0 0 4px}
+.top .row{margin:0}
+.wrap{padding-bottom:84px}
+.page{display:none}.page.on{display:block;animation:fd .2s}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.ph{margin:14px 0 4px}.ph h2{font-size:19px;margin:0}.ph .note{margin-top:2px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:var(--mut);padding:8px 2px 7px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.nav button b{font-size:19px;font-weight:400;line-height:1}
+.nav button.on{color:var(--gold)}
+.nav button.on::before{content:"";position:absolute;margin-top:-8px;width:28px;height:2px;background:var(--gold);border-radius:2px}
+@media(min-width:760px){.nav{max-width:640px;margin:0 auto;border:1px solid var(--bd);border-radius:16px 16px 0 0}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>لوحة توقع الذهب حتى 2027</h1>
+<div class="top"><div class="in"><h1>لوحة توقع الذهب حتى 2027</h1>
   <div class="sub">لا توجد مدخلات يدوية: كل قراءة تُجلب حياً من واجهات مفتوحة، وإن حُجبت تُستخدم لقطة محفوظة مع وسم واضح.</div>
   <div class="row" style="margin:8px 0"><span id="clock" class="chip" title="التوقيت الرسمي: الرياض (UTC+3)"></span><span id="lastUp" class="chip wait">جارٍ التحديث…</span><button id="refresh">تحديث الآن</button><span class="note">يتجدد تلقائياً كل دقيقة</span></div>
-  <div id="banner" class="card note" style="display:none;border-color:var(--dn);color:var(--tx)"></div>
 
+</div></div>
+<div class="wrap">
+  <div id="banner" class="card note" style="display:none;border-color:var(--dn);color:var(--tx)"></div>
+<section class="page" id="p-home">
+<div class="ph"><h2>الرئيسية</h2><div class="note">الأسعار المتوقعة بعد تطبيق الفائدة وإيران والعوامل</div></div>
   <div class="card">
     <div class="row" style="justify-content:space-between">
       <h2 style="margin:0">التوقع بعد تطبيق الوضع الحالي</h2>
@@ -69,6 +87,17 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div class="note" style="margin-top:8px">الرقم الكبير = الوسيط، والسطر الصغير = نطاق 80%. السعر الحالي: <span class="num" id="spotTxt"></span> — <span id="spotSrc"></span></div>
   </div>
 
+</section>
+<section class="page" id="p-fc">
+<div class="ph"><h2>التوقعات</h2><div class="note">المسار التاريخي والتوقع بنطاق 80%</div></div>
+  <div class="card">
+    <h2>السعر التاريخي والتوقع (مع نطاق 80%)</h2>
+    <div class="ch"><canvas id="cFan"></canvas></div>
+  </div>
+
+</section>
+<section class="page" id="p-pf">
+<div class="ph"><h2>محفظتي</h2><div class="note">قيمة ذهبك الحالية والمتوقعة</div></div>
   <div class="card" id="pf">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">محفظتي الذهبية</h2><span class="chip ok">بياناتك أنت</span></div>
     <div class="row" style="margin:6px 0">
@@ -86,11 +115,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div class="note">القيمة محسوبة بالسعر المرجعي (spot) للجرام عيار 24 مضروباً بكميتك. سعر تطبيق البنك قد يختلف قليلاً بسبب هامش البيع والشراء. القيم تُحفظ في متصفحك فقط، ولا تُرسل لأي جهة.</div>
   </div>
 
-  <div class="card">
-    <h2>السعر التاريخي والتوقع (مع نطاق 80%)</h2>
-    <div class="ch"><canvas id="cFan"></canvas></div>
-  </div>
-
+</section>
+<section class="page" id="p-fa">
+<div class="ph"><h2>العوامل المؤثرة</h2><div class="note">الفائدة وإيران و12 عاملاً</div></div>
   <div class="grid g2">
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">الفائدة الأمريكية</h2><span id="fedChip" class="chip wait">جارٍ الجلب</span></div>
@@ -116,6 +143,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div id="sum" class="fx" style="margin-top:8px"></div>
   </div>
 
+</section>
+<section class="page" id="p-cb">
+<div class="ph"><h2>البنوك المركزية</h2><div class="note">قرارات الفائدة القادمة</div></div>
   <div class="card" id="cbs">
     <h2>قرارات الفائدة القادمة — أكبر 10 بنوك مركزية + السعودية والإمارات ومصر</h2>
     <div class="note">لقطة بتاريخ 2 ديسمبر 2026 من تقارير رويترز وبلومبرغ وCME وبنوك مركزية (مرتبطة بالرابط)؛ الاحتمالات من أسعار الأسواق أو استطلاعات الاقتصاديين وتتغير يومياً. العشرة مختارة بحجم الاقتصاد تقريباً. يُنصح بفتح رابط كل بنك للتأكد قبل الاعتماد.</div>
@@ -124,6 +154,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div class="note" style="margin-top:6px">لا أضيف هذه البيانات إلى أثر النموذج لتفادي العدّ المزدوج مع عامل الفيدرالي؛ هي سياق لقراءة الاتجاه العام. بنوك الخليج تتبع الفيدرالي بسبب ربط العملة بالدولار، وهذا استنتاج مني وليس إعلاناً منها.</div>
   </div>
 
+</section>
+<section class="page" id="p-src">
+<div class="ph"><h2>المصادر والحالة</h2><div class="note">حالة الاتصال والملاحظات</div></div>
   <div class="card">
     <h2>حالة المصادر</h2>
     <div id="srcs" class="row"></div>
@@ -135,8 +168,9 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     الروابط تفتح الصفحات الرئيسية للمنصات ولم تُختبر حياً من بيئة البناء. وجود منصة لا يعني تبني توقعاتها.<br>
     تنبيه: نموذج تعليمي وليس نصيحة استثمارية. نموذج الأسعار قائم على أسعار الذهب فقط (تفوق على السير العشوائي بنحو 1–3% في الاختبار الخلفي)، وطبقة الفائدة/إيران/العوامل تقديرية.
   </div>
+</section>
 </div>
-
+<nav class="nav" id="nav"><button data-p="home"><b>⌂</b>الرئيسية</button><button data-p="fc"><b>↗</b>التوقعات</button><button data-p="pf"><b>◈</b>محفظتي</button><button data-p="fa"><b>☰</b>العوامل</button><button data-p="cb"><b>▦</b>البنوك</button><button data-p="src"><b>⚙</b>المصادر</button></nav>
 <script>
 let NOCHART=false;
 if(typeof Chart==='undefined'){NOCHART=true;window.Chart=function(el,cfg){this.data=cfg.data;this.update=function(){}}}
@@ -396,6 +430,19 @@ async function liveRun(){
 }
 $('refresh').addEventListener('click',()=>{$('lastUp').className='chip wait';$('lastUp').textContent='جارٍ التحديث…';live()});
 update();live();setInterval(live,60000);
+</script>
+<script>
+(function(){
+const P=['home','fc','pf','fa','cb','src'];
+function show(k){if(P.indexOf(k)<0)k='home';
+ P.forEach(p=>{document.getElementById('p-'+p).classList.toggle('on',p===k)});
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
+ window.scrollTo(0,0);
+ setTimeout(()=>{[typeof cFan!=='undefined'&&cFan,typeof cFed!=='undefined'&&cFed,typeof cTor!=='undefined'&&cTor,typeof cPf!=='undefined'&&cPf].forEach(c=>{if(c){try{c.resize();c.update()}catch(e){}}})},30)}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.p}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+})();
 </script>
 </body>
 </html>
