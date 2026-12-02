@@ -629,7 +629,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 var U={all:()=>LS.get('gd_users',[]),save:a=>LS.set('gd_users',a),cur:null};
 const SETT=()=>Object.assign({allowReg:true,interval:60,banner:'',sbUrl:'',sbKey:''},LS.get('gd_set',{}));
-function gdLog(e,m){const a=LS.get('gd_ev',[]);a.push({t:Date.now(),u:U.cur?U.cur.id:null,e,m:m||''});if(a.length>3000)a.splice(0,a.length-3000);LS.set('gd_ev',a)}
+function gdLog(e,m){const a=LS.get('gd_ev',[]);a.push({t:Date.now(),u:U.cur?U.cur.id:null,e,m:m||''});if(a.length>3000)a.splice(0,a.length-3000);LS.set('gd_ev',a);if(U.cur&&U.cur.cloud&&e!=='live'&&e!=='resume'){CQ.push({user_id:U.cur.id,e,m:String(m||'')});if(CQ.length>=8)flushQ()}}
 const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function hashPw(pw,salt){if(!(window.crypto&&crypto.subtle))throw 'المتصفح لا يدعم التشفير المطلوب (افتح الصفحة عبر https)';
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
@@ -653,6 +653,7 @@ async function otpVerify(email,code){email=email.trim().toLowerCase();code=code.
   if(!/^\d{4,10}$/.test(code))throw 'أدخل الكود المكوّن من أرقام فقط';
   const j=await sbCall('verify',{type:'email',email,token:code});
   if(!j.user||String(j.user.email||'').toLowerCase()!==email)throw 'تعذر التحقق من الكود';
+  if(j.access_token){saveTok(j);otpStage=0;await cloudSession(j.user.id,true);return}
   const a=U.all();let u=a.find(x=>x.email===email),isNew=false;
   if(u&&u.disabled)throw 'هذا الحساب معطّل من المدير';
   if(!u){if(a.length&&!SETT().allowReg)throw 'التسجيل مغلق من المدير';isNew=true;u={id:uid(),email,name:email.split('@')[0],salt:'',hash:'',role:a.length?'user':'admin',created:Date.now(),last:Date.now(),logins:0,disabled:false};a.push(u);
@@ -661,6 +662,54 @@ async function otpVerify(email,code){email=email.trim().toLowerCase();code=code.
 function otpUI(){const o=authMode==='otp';$('fCode').style.display=o&&otpStage===1?'block':'none';$('aGo').textContent=o?(otpStage===1?'تأكيد الكود':'إرسال الكود إلى بريدي'):($('aGo').textContent);
   if(o)$('aEmail').readOnly=otpStage===1;else $('aEmail').readOnly=false}
 setInterval(()=>{const e=$('aCd');if(!e)return;const s=Math.ceil((60000-(Date.now()-otpAt))/1000);e.textContent=otpStage===1&&s>0?'('+s+' ث)':''},1000);
+
+// ---- قاعدة بيانات موحدة (Supabase PostgREST)
+const CLS={get:()=>LS.get('gd_sb',null),set:v=>LS.set('gd_sb',v),clear:()=>LS.del('gd_sb')};
+const cloudOn=()=>!!(sbCfg().url&&sbCfg().key);
+function saveTok(j,profile){const o=CLS.get()||{};CLS.set({access_token:j.access_token,refresh_token:j.refresh_token||o.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000-60000,uid:(j.user&&j.user.id)||o.uid,profile:profile||o.profile})}
+async function refreshTok(){const s=CLS.get();if(!s||!s.refresh_token)throw 'انتهت الجلسة، سجّل الدخول من جديد';const j=await sbCall('token?grant_type=refresh_token',{refresh_token:s.refresh_token});saveTok(j);return CLS.get()}
+async function rest(method,path,body,extra){const c=sbCfg();let s=CLS.get();if(!s)throw 'غير مسجل الدخول';if(Date.now()>s.exp)s=await refreshTok();
+  const go=t=>fetch(c.url+'/rest/v1/'+path,{method,headers:Object.assign({apikey:c.key,Authorization:'Bearer '+t.access_token,'Content-Type':'application/json'},extra||{}),body:body===undefined?undefined:JSON.stringify(body)});
+  let r;try{r=await go(s);if(r.status===401){s=await refreshTok();r=await go(s)}}catch(e){throw typeof e==='string'?e:'تعذر الاتصال بقاعدة البيانات'}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw (j&&(j.message||j.msg))||('خطأ '+r.status);return j}
+const rpc=(fn,args)=>rest('POST','rpc/'+fn,args||{});
+const profToUser=p=>({id:p.id,email:p.email,name:p.name||String(p.email).split('@')[0],role:p.role,disabled:!!p.disabled,created:Date.parse(p.created_at)||Date.now(),last:p.last_login?Date.parse(p.last_login):0,logins:p.logins||1});
+const mapLot=l=>({id:l.id,g:+l.grams,c:+l.cost,d:l.bought_on||'',n:l.note||''});
+async function cloudSession(uidv,fresh){
+  let p=null;for(let i=0;i<4&&!p;i++){const r=await rest('GET','profiles?id=eq.'+uidv+'&select=*');p=r&&r[0];if(!p)await new Promise(x=>setTimeout(x,700))}
+  if(!p){CLS.clear();throw 'تعذر تحميل الملف الشخصي: نفّذ ملف SQL في Supabase أولاً'}
+  if(p.disabled){CLS.clear();throw 'هذا الحساب معطّل من المدير'}
+  const u=profToUser(p);u.cloud=true;
+  try{const st=await rest('GET','app_settings?id=eq.1&select=*');if(st&&st[0]){const S=SETT();S.allowReg=st[0].allow_reg;S.banner=st[0].banner||'';S.interval=st[0].interval_s||60;LS.set('gd_set',S)}}catch(e){}
+  let ls=await rest('GET','lots?select=*&order=created_at');
+  if(!ls.length&&SEED.length&&p.role==='admin'&&(p.logins||0)<=1){for(const x of SEED)await rest('POST','lots',{user_id:p.id,grams:x.g,cost:x.c,note:x.n},{Prefer:'return=minimal'});ls=await rest('GET','lots?select=*&order=created_at')}
+  LS.set('gd_pf_'+u.id,ls.map(mapLot));
+  const s=CLS.get()||{};s.profile=p;CLS.set(s);
+  if(fresh)rpc('touch_login').catch(()=>{});
+  U.cur=u;$('auth').style.display='none';afterLogin();gdLog(fresh?'login':'resume')}
+const CQ=[];
+async function flushQ(){if(!CQ.length||!(U.cur&&U.cur.cloud))return;const b=CQ.splice(0);try{await rest('POST','events',b,{Prefer:'return=minimal'})}catch(err){CQ.unshift(...b.slice(-200))}}
+setInterval(flushQ,15000);window.addEventListener('pagehide',flushQ);
+let ADM=null;
+async function admData(){const ev0=LS.get('gd_ev',[]);
+  if(U.cur.cloud){const [ps,ls,es]=await Promise.all([rest('GET','profiles?select=*&order=created_at'),rest('GET','lots?select=*'),rest('GET','events?select=*&order=t.desc&limit=1000')]);
+    const us=ps.map(profToUser),L={};us.forEach(u=>L[u.id]=[]);ls.forEach(l=>{(L[l.user_id]=L[l.user_id]||[]).push(mapLot(l))});
+    ADM={us,L,ev:es.map(e=>({t:Date.parse(e.t),u:e.user_id,e:e.e,m:e.m||''})).reverse().concat(ev0.filter(e=>e.e==='live')),cloud:true}}
+  else{const us=U.all(),L={};us.forEach(u=>L[u.id]=LS.get('gd_pf_'+u.id,[]));ADM={us,L,ev:ev0,cloud:false}}
+  return ADM}
+async function admCloud(a,id,b){
+  try{
+    if(a==='tog'){const u=ADM.us.find(x=>x.id===id);await rpc('set_disabled',{target:id,flag:!u.disabled})}
+    else if(a==='role'){const u=ADM.us.find(x=>x.id===id);await rpc('set_role',{target:id,new_role:u.role==='admin'?'user':'admin'})}
+    else if(a==='promote'){const em=$('prEmail').value.trim().toLowerCase();if(!validEmail(em))throw 'بريد غير صالح';const r=await rpc('promote_email',{target_email:em});await renderAdmin();return admMsg(r==='pending'?'هذا البريد غير مسجل بعد: سيصبح مديراً تلقائياً عند أول تسجيل دخول له':'تمت ترقية '+em+' إلى مدير')}
+    else if(a==='del'){return armed(b,'تأكيد الحذف',async()=>{try{await rpc('delete_user',{target:id});await renderAdmin()}catch(e){admMsg(String(e))}})}
+    else if(a==='pw'){return admMsg('الدخول بكود البريد: لا توجد كلمات مرور لإعادة تعيينها')}
+    else if(a==='saveset'){await rest('PATCH','app_settings?id=eq.1',{allow_reg:$('stReg').checked,banner:$('stBan').value.trim(),interval_s:+$('stInt').value},{Prefer:'return=minimal'});const S=SETT();S.allowReg=$('stReg').checked;S.interval=+$('stInt').value;S.banner=$('stBan').value.trim();S.sbUrl=$('stSbU').value.trim();S.sbKey=$('stSbK').value.trim();LS.set('gd_set',S);banner();return admMsg('تم حفظ الإعدادات لكل المستخدمين')}
+    else if(a==='clrev'||a==='old'){return armed(b,'تأكيد',async()=>{try{await rpc('purge_events',{older_days:a==='clrev'?0:30});await renderAdmin()}catch(e){admMsg(String(e))}})}
+    else return admLocalAct(a,id,b);
+    await renderAdmin()
+  }catch(e){admMsg(String(e))}}
 const FAILS={};
 function setSession(u){U.cur=u;LS.set('gd_sess',{id:u.id});$('auth').style.display='none';afterLogin()}
 function afterLogin(){const u=U.cur;$('uBtn').textContent='👤 '+u.name+(u.role==='admin'?' · مدير':'');syncPf();banner();renderAcct()}
@@ -683,7 +732,7 @@ async function login(email,pw){
   if(!ok){FAILS[email]={n:f.n+1,t:Date.now()};if(u){U.cur=u;gdLog('login_fail');U.cur=null}throw 'بريد أو كلمة مرور غير صحيحة'}
   if(u.disabled)throw 'هذا الحساب معطّل من المدير';
   delete FAILS[email];u.last=Date.now();u.logins=(u.logins||0)+1;U.save(a);setSession(u);gdLog('login')}
-function logout(){gdLog('logout');U.cur=null;LS.del('gd_sess');$('uBtn').textContent='👤 دخول';$('pfG').value='';$('pfC').value='';update();showAuth()}
+async function logout(){gdLog('logout');try{await flushQ()}catch(e){}U.cur=null;LS.del('gd_sess');CLS.clear();$('uBtn').textContent='👤 دخول';$('pfG').value='';$('pfC').value='';update();showAuth()}
 function showAuth(){$('auth').style.display='flex';$('aErr').textContent='';$('aPw').value='';$('aPw2').value=''}
 let authMode='login';
 function authTab(m){authMode=m;const o=m==='otp';['tOtp','tLogin','tReg'].forEach((id,i)=>$(id).classList.toggle('on',['otp','login','reg'][i]===m));
@@ -692,7 +741,7 @@ function authTab(m){authMode=m;const o=m==='otp';['tOtp','tLogin','tReg'].forEac
   if(m==='reg'&&!$('aName').value&&!U.all().length)$('aName').value=DEF_NAME}
 function initAuth(){
   $('tOtp').onclick=()=>authTab('otp');$('tLogin').onclick=()=>authTab('login');$('tReg').onclick=()=>authTab('reg');
-  const hasSb=!!(sbCfg().url&&sbCfg().key);$('tOtp').style.display=hasSb?'block':'none';
+  const hasSb=!!(sbCfg().url&&sbCfg().key);$('tOtp').style.display=hasSb?'block':'none';if(hasSb){$('tLogin').style.display=$('tReg').style.display='none'}
   $('aGo').onclick=async()=>{$('aErr').textContent='';$('aGo').disabled=true;try{if(authMode==='otp'){if(otpStage===0){await otpSend($('aEmail').value);$('aErr').className='note pos';$('aErr').textContent='أُرسل الكود إلى بريدك (تحقق من الرسائل غير المرغوبة)'}else await otpVerify($('aEmail').value,$('aCode').value)}else if(authMode==='reg')await register($('aEmail').value,$('aName').value,$('aPw').value,$('aPw2').value);else await login($('aEmail').value,$('aPw').value)}catch(e){$('aErr').className='note neg';$('aErr').textContent=String(e)}finally{$('aGo').disabled=false}};
   $('aResend').onclick=async ev=>{ev.preventDefault();try{await otpSend($('aEmail').value);$('aErr').className='note pos';$('aErr').textContent='أُعيد إرسال الكود'}catch(e){$('aErr').className='note neg';$('aErr').textContent=String(e)}};
   ['aEmail','aPw','aPw2','aName','aCode'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()}));
@@ -700,17 +749,21 @@ function initAuth(){
   $('uBtn').onclick=()=>{location.hash=U.cur?'acct':''};
   const a=U.all();authTab(hasSb?'otp':(a.length?'login':'reg'));
   const ss=LS.get('gd_sess',null),u=ss&&a.find(x=>x.id===ss.id&&!x.disabled);
-  if(u){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
+  const cs=hasSb&&CLS.get();
+  if(cs){(async()=>{try{await cloudSession(cs.uid,false)}catch(e){if(cs.profile&&!/معطّل|ملف|انتهت|SQL/.test(String(e))){U.cur=profToUser(cs.profile);U.cur.cloud=true;$('auth').style.display='none';afterLogin()}else{CLS.clear();showAuth();$('aErr').className='note neg';$('aErr').textContent=String(e)}}})()}
+  else if(u){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
   // حساب
-  $('acSave').onclick=()=>{const n=$('acName').value.trim();if(!n)return;const a=U.all(),u=a.find(x=>x.id===U.cur.id);u.name=n;U.save(a);U.cur=u;afterLogin()};
+  $('acSave').onclick=()=>{const n=$('acName').value.trim();if(!n)return;if(U.cur.cloud){rest('PATCH','profiles?id=eq.'+U.cur.id,{name:n},{Prefer:'return=minimal'}).then(()=>{U.cur.name=n;afterLogin()}).catch(e=>$('acMsg').textContent=String(e));return}const a=U.all(),u=a.find(x=>x.id===U.cur.id);u.name=n;U.save(a);U.cur=u;afterLogin()};
   $('pwGo').onclick=async()=>{const m=$('pwMsg');try{const a=U.all(),u=a.find(x=>x.id===U.cur.id);if((await hashPw($('pwOld').value,u.salt))!==u.hash)throw 'كلمة المرور الحالية غير صحيحة';if($('pwNew').value.length<8)throw 'الجديدة 8 أحرف على الأقل';u.salt=uid();u.hash=await hashPw($('pwNew').value,u.salt);U.save(a);U.cur=u;$('pwOld').value=$('pwNew').value='';m.className='note pos';m.textContent='تم تغيير كلمة المرور'}catch(e){m.className='note neg';m.textContent=String(e)}};
   $('myOut').onclick=logout;$('toAdm').onclick=()=>{location.hash='adm'};
   $('myExp').onclick=()=>dl('gold-my-data.json',JSON.stringify({user:{name:U.cur.name,email:U.cur.email,created:U.cur.created},lots:lots()},null,1));
-  $('myDel').onclick=()=>armed($('myDel'),'تأكيد الحذف النهائي',()=>delUser(U.cur.id,true));
+  $('myDel').onclick=()=>armed($('myDel'),'تأكيد الحذف النهائي',async()=>{if(U.cur.cloud){try{await rpc('delete_me');CLS.clear();LS.del('gd_sess');location.hash='';location.reload()}catch(e){$('acMsg').textContent=String(e)}}else delUser(U.cur.id,true)});
   // محفظة
   $('lD').value=new Date().toISOString().slice(0,10);
-  $('lAdd').onclick=()=>{const g=+$('lG').value,c=+$('lC').value;if(!(g>0&&c>0)){$('lErr').textContent='أدخل جرامات وتكلفة أكبر من صفر';return}$('lErr').textContent='';const a=lots();a.push({id:uid(),g,c,d:$('lD').value,n:$('lN').value.slice(0,40)});LS.set(lotsKey(),a);$('lG').value=$('lC').value=$('lN').value='';gdLog('lot_add');syncPf()};
-  $('lots').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;armed(e.target,'تأكيد',()=>{LS.set(lotsKey(),lots().filter(x=>x.id!==id));gdLog('lot_del');syncPf()})});
+  $('lAdd').onclick=async()=>{const g=+$('lG').value,c=+$('lC').value;if(!(g>0&&c>0)){$('lErr').textContent='أدخل جرامات وتكلفة أكبر من صفر';return}$('lErr').textContent='';const a=lots();let id=uid();
+    if(U.cur.cloud){try{const r=await rest('POST','lots',{user_id:U.cur.id,grams:g,cost:c,bought_on:$('lD').value||null,note:$('lN').value.slice(0,40)},{Prefer:'return=representation'});id=r[0].id}catch(e){$('lErr').textContent=String(e);return}}
+    a.push({id,g,c,d:$('lD').value,n:$('lN').value.slice(0,40)});LS.set(lotsKey(),a);$('lG').value=$('lC').value=$('lN').value='';gdLog('lot_add');syncPf()};
+  $('lots').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;armed(e.target,'تأكيد',async()=>{if(U.cur.cloud){try{await rest('DELETE','lots?id=eq.'+id,undefined,{Prefer:'return=minimal'})}catch(er){$('lErr').textContent=String(er);return}}LS.set(lotsKey(),lots().filter(x=>x.id!==id));gdLog('lot_del');syncPf()})});
   $('admBody').addEventListener('click',admClick);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRun>20000)live()});
   window.addEventListener('online',()=>live());
@@ -727,7 +780,7 @@ function syncPf(){const a=lots(),g=a.reduce((s,x)=>s+x.g,0),c=a.reduce((s,x)=>s+
 function banner(){const t=SETT().banner;$('sysB').style.display=t?'block':'none';$('sysB').textContent=t}
 function renderAcct(){if(!U.cur)return;const u=U.cur;$('acName').value=u.name;
   $('acInfo').innerHTML=`<div class="fx"><b>${esc(u.name)}</b> <span class="chip ${u.role==='admin'?'ok':''}">${u.role==='admin'?'مدير':'مستخدم'}</span></div><div class="fx num">${esc(u.email)}</div><div class="note">أُنشئ: ${dstr(u.created)} · عدد الدخول: ${u.logins||1} · عدد عمليات المحفظة: ${lots().length}</div>`;
-  $('toAdm').style.display=u.role==='admin'?'inline-block':'none'}
+  $('toAdm').style.display=u.role==='admin'?'inline-block':'none';$('pwGo').closest('.card').style.display=u.cloud?'none':'block'}
 function delUser(id,self){const a=U.all(),u=a.find(x=>x.id===id);if(!u)return;
   if(u.role==='admin'&&a.filter(x=>x.role==='admin'&&!x.disabled).length<=1&&!self)return admMsg('لا يمكن حذف المدير الوحيد');
   if(u.role==='admin'&&a.filter(x=>x.role==='admin').length<=1&&self&&a.length>1)return $('acMsg').textContent='أنت المدير الوحيد: رقِّ مستخدماً آخر أولاً من لوحة الإدارة';
@@ -737,11 +790,12 @@ function admMsg(t){const e=$('admMsg');if(e){e.textContent=t;e.style.display='bl
 const dayKey=t=>new Date(t+3*3600e3).toISOString().slice(0,10);
 const bars=(rows,suf)=>{const m=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(r=>`<div class="bar"><span class="n">${esc(r[0])}</span><span class="b"><i style="width:${Math.max(2,r[1]/m*100)}%"></i></span><span class="v num">${r[1]}${suf||''}</span></div>`).join(''):'<div class="note">لا بيانات بعد.</div>'};
 const PN={home:'الرئيسية',fc:'التوقعات',pf:'محفظتي',fa:'العوامل',oil:'النفط',usd:'الدولار',cb:'البنوك',src:'المصادر',acct:'حسابي',adm:'الإدارة'};
-function renderAdmin(){
+async function renderAdmin(){
   const box=$('admBody');if(!(U.cur&&U.cur.role==='admin')){box.innerHTML='<div class="card note">هذه الصفحة للمدير فقط.</div>';return}
-  const us=U.all(),ev=LS.get('gd_ev',[]),now=Date.now(),D7=now-7*864e5,D30=now-30*864e5,S=SETT();
+  box.innerHTML='<div class="card note">جارٍ التحميل…</div>';let D;try{D=await admData()}catch(e){box.innerHTML='<div class="card note neg">تعذر تحميل بيانات الإدارة: '+esc(e)+'</div>';return}
+  const us=D.us,ev=D.ev,now=Date.now(),D7=now-7*864e5,D30=now-30*864e5,S=SETT();
   const act7=new Set(ev.filter(e=>e.t>D7&&e.u).map(e=>e.u)),act30=new Set(ev.filter(e=>e.t>D30&&e.u).map(e=>e.u));
-  const L={};us.forEach(u=>L[u.id]=LS.get('gd_pf_'+u.id,[]));
+  const L=D.L;
   const totG=us.reduce((s,u)=>s+L[u.id].reduce((a,x)=>a+x.g,0),0),withLots=us.filter(u=>L[u.id].length).length;
   const days=[];for(let i=13;i>=0;i--)days.push(dayKey(now-i*864e5));
   const lg={};ev.filter(e=>e.e==='login'||e.e==='reg').forEach(e=>{const k=dayKey(e.t);lg[k]=(lg[k]||0)+1});
@@ -764,7 +818,7 @@ function renderAdmin(){
   const inact=us.filter(u=>!act30.has(u.id)).length;if(inact&&us.length>1)ins.push(`${inact} حساب بلا نشاط خلال 30 يوماً: فكّر في تنبيهات أو تذكير.`);
   const fl=ev.filter(e=>e.e==='login_fail').length;if(fl>5)ins.push(`${fl} محاولة دخول فاشلة مسجلة: راجع الحسابات المستهدفة أو أعد تعيين كلمات المرور.`);
   if(!ins.length)ins.push('لا توجد بيانات كافية لاستنتاجات بعد؛ تتراكم مع الاستخدام.');
-  box.innerHTML=`<div class="hdr-note">كل الإحصاءات هنا مبنية على هذا الجهاز/المتصفح فقط، لأن التطبيق لا يملك خادماً مركزياً. لمجموع المستخدمين على أجهزة مختلفة يلزم خادم (Firebase أو Supabase)، وهذا ما أقترحه كخطوة تالية. والدور «مدير» محلي أيضاً: من يملك الجهاز يستطيع التلاعب بالتخزين.</div>
+  box.innerHTML=`<div class="hdr-note">${D.cloud?'قاعدة بيانات موحدة (Supabase): الإحصاءات لكل المستخدمين على كل الأجهزة، وصلاحية المدير تُفرض من الخادم. أحداث الاستخدام تُقرأ من آخر 1000 حدث، وصحة التحديث الحي من هذا الجهاز.':'الإحصاءات هنا لهذا الجهاز فقط (الوضع المحلي بلا خادم). اربط Supabase لقاعدة موحدة. والدور «مدير» محلي: من يملك الجهاز يستطيع التلاعب بالتخزين.'}</div>
   <div id="admMsg" class="hdr-note" style="display:none"></div>
   <div class="grid g4">${[['المستخدمون',us.length],['نشطون 7 أيام',act7.size],['نشطون 30 يوماً',act30.size],['معطّلون',us.filter(u=>u.disabled).length],['أصحاب مراكز',withLots],['إجمالي الجرامات',f0(totG)],['الأحداث المسجلة',ev.length],['التخزين',(used/1024).toFixed(1)+' ك.ب']].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:20px">${v}</div></div>`).join('')}</div>
   <div class="card"><h2>الدخول اليومي (آخر 14 يوماً)</h2>${bars(days.map(d=>[d.slice(5),lg[d]||0]))}</div>
@@ -778,23 +832,26 @@ function renderAdmin(){
    <div class="note">أُنشئ ${dstr(u.created)} · آخر دخول ${dstr(u.last)} · ${u.logins||0} دخول · ${l.length} عملية · ${f2(g)} جم</div>
    ${l.length?'<div class="note" style="margin-top:4px">'+l.map(x=>`${f2(x.g)} جم بـ ${f2(x.c)} ر.س ${esc(x.d||'')}`).join('<br>')+'</div>':''}
    <div class="note" style="margin-top:4px">آخر الأحداث: ${mine.map(e=>esc((FN[e.e]||PN[e.e.slice(5)]||e.e))).join(' · ')||'—'}</div>
-   <div class="row" style="margin-top:6px"><button class="adb" data-a="tog" data-id="${u.id}">${u.disabled?'تفعيل':'تعطيل'}</button><button class="adb" data-a="role" data-id="${u.id}">${u.role==='admin'?'خفض إلى مستخدم':'ترقية إلى مدير'}</button><button class="adb" data-a="pw" data-id="${u.id}">إعادة كلمة المرور</button><button class="adb" data-a="exp" data-id="${u.id}">تصدير</button><button class="adb dg" data-a="del" data-id="${u.id}">حذف</button></div></details>`}).join('')}</div>
+   <div class="row" style="margin-top:6px"><button class="adb" data-a="tog" data-id="${u.id}">${u.disabled?'تفعيل':'تعطيل'}</button><button class="adb" data-a="role" data-id="${u.id}">${u.role==='admin'?'خفض إلى مستخدم':'ترقية إلى مدير'}</button>${D.cloud?'':`<button class="adb" data-a="pw" data-id="${u.id}">إعادة كلمة المرور</button>`}<button class="adb" data-a="exp" data-id="${u.id}">تصدير</button><button class="adb dg" data-a="del" data-id="${u.id}">حذف</button></div></details>`}).join('')}</div>
+  <div class="card"><h2>ترقية مدير</h2><div class="row"><input id="prEmail" type="email" placeholder="بريد المستخدم" style="flex:1;min-width:200px;direction:ltr;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><button class="adb" data-a="promote">ترقية إلى مدير</button></div><div class="note">أو من القائمة أعلاه بزر «ترقية إلى مدير» على المستخدم. ${D.cloud?'الترقية تُنفَّذ على الخادم، وإن لم يكن البريد مسجلاً بعد فيصبح مديراً عند أول تسجيل.':'محلي لهذا الجهاز.'} لا يمكن خفض آخر مدير.</div></div>
   <div class="card"><h2>إعدادات النظام</h2>
    <div class="row"><label class="note"><input type="checkbox" id="stReg" ${S.allowReg?'checked':''}> السماح بتسجيل حسابات جديدة</label></div>
    <div class="row" style="margin-top:6px"><label class="note">فاصل التحديث الحي <select id="stInt">${[30,60,120,300].map(v=>`<option value="${v}" ${S.interval===v?'selected':''}>${v} ثانية</option>`).join('')}</select></label></div>
    <div class="row" style="margin-top:6px"><input id="stSbU" placeholder="رابط مشروع Supabase (اختياري، لهذا الجهاز)" value="${esc(S.sbUrl)}" style="flex:1;min-width:200px;direction:ltr;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><input id="stSbK" placeholder="المفتاح العام anon" value="${esc(S.sbKey)}" style="flex:1;min-width:200px;direction:ltr;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"></div>
    <div class="row" style="margin-top:6px"><input id="stBan" maxlength="160" placeholder="رسالة تظهر لكل المستخدمين (اختياري)" value="${esc(S.banner)}" style="flex:1;min-width:200px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><button class="adb" data-a="saveset">حفظ</button></div></div>
-  <div class="card"><h2>إدارة البيانات</h2><div class="row"><button class="adb" data-a="expall">تصدير كل البيانات (JSON)</button><button class="adb" data-a="expcsv">تصدير المستخدمين (CSV)</button><label class="adb" style="cursor:pointer;border:1px solid var(--bd);border-radius:10px">استيراد <input type="file" id="impF" accept=".json" style="display:none"></label><button class="adb dg" data-a="clrev">مسح سجل الأحداث</button><button class="adb dg" data-a="old">حذف أحداث أقدم من 30 يوماً</button></div><div class="note">كلمات المرور لا تُصدَّر بنصها (مجرد بصمات مشفرة).</div></div>`;
-  const f=$('impF');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.users))throw 0;const cur=U.all(),ids=new Set(cur.map(x=>x.id));d.users.forEach(x=>{if(x&&x.id&&x.email&&x.hash&&!ids.has(x.id)&&!cur.some(c=>c.email===x.email))cur.push(x)});U.save(cur);Object.entries(d.lots||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!LS.get('gd_pf_'+k,null))LS.set('gd_pf_'+k,v)});if(Array.isArray(d.ev))LS.set('gd_ev',[...LS.get('gd_ev',[]),...d.ev].sort((a,b)=>a.t-b.t).slice(-3000));renderAdmin();admMsg('تم الاستيراد (الدمج بلا استبدال للحسابات الموجودة)')}catch(e){admMsg('ملف غير صالح')}};r.readAsText(f.files[0])}}
-function admClick(e){const b=e.target.closest('button[data-a]');if(!b||!(U.cur&&U.cur.role==='admin'))return;const a=b.dataset.a,id=b.dataset.id,us=U.all(),u=us.find(x=>x.id===id);
+  <div class="card"><h2>إدارة البيانات</h2><div class="row"><button class="adb" data-a="expall">تصدير كل البيانات (JSON)</button><button class="adb" data-a="expcsv">تصدير المستخدمين (CSV)</button>${D.cloud?'':'<label class="adb" style="cursor:pointer;border:1px solid var(--bd);border-radius:10px">استيراد <input type="file" id="impF" accept=".json" style="display:none"></label>'}<button class="adb dg" data-a="clrev">مسح سجل الأحداث</button><button class="adb dg" data-a="old">حذف أحداث أقدم من 30 يوماً</button></div><div class="note">كلمات المرور لا تُصدَّر بنصها (مجرد بصمات مشفرة).</div></div>`;
+  const f=$('impF');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.users))throw 0;const cur=U.all(),ids=new Set(cur.map(x=>x.id));d.users.forEach(x=>{if(x&&x.id&&x.email&&x.hash&&!ids.has(x.id)&&!cur.some(c=>c.email===x.email))cur.push(x)});U.save(cur);Object.entries(d.lots||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!LS.get('gd_pf_'+k,null))LS.set('gd_pf_'+k,v)});if(Array.isArray(d.ev))LS.set('gd_ev',[...LS.get('gd_ev',[]),...d.ev].sort((a,b)=>a.t-b.t).slice(-3000));renderAdmin().then(()=>admMsg('تم الاستيراد (الدمج بلا استبدال للحسابات الموجودة)'))}catch(e){admMsg('ملف غير صالح')}};r.readAsText(f.files[0])}}
+function admClick(e){const b=e.target.closest('button[data-a]');if(!b||!(U.cur&&U.cur.role==='admin'))return;if(U.cur.cloud)return admCloud(b.dataset.a,b.dataset.id,b);admLocalAct(b.dataset.a,b.dataset.id,b)}
+function admLocalAct(a,id,b){const us=U.all(),u=us.find(x=>x.id===id);
   if(a==='tog'&&u){if(u.id===U.cur.id)return admMsg('لا يمكنك تعطيل حسابك');u.disabled=!u.disabled;U.save(us);gdLog('tog_user',id);renderAdmin()}
   else if(a==='role'&&u){if(u.role==='admin'&&us.filter(x=>x.role==='admin').length<=1)return admMsg('لا يمكن خفض المدير الوحيد');u.role=u.role==='admin'?'user':'admin';U.save(us);if(u.id===U.cur.id){U.cur=u;afterLogin()}gdLog('role',id);renderAdmin()}
-  else if(a==='pw'&&u){armed(b,'تأكيد',async()=>{const t=uid().slice(0,10);u.salt=uid();u.hash=await hashPw(t,u.salt);U.save(us);gdLog('pw_reset',id);renderAdmin();admMsg(`كلمة مرور مؤقتة لـ ${u.email}: ${t} — أعطها للمستخدم ليغيّرها فوراً (لن تظهر ثانية)`)})}
-  else if(a==='exp'&&u)dl('gold-user-'+u.id+'.json',JSON.stringify({user:{name:u.name,email:u.email,created:u.created,last:u.last,logins:u.logins},lots:LS.get('gd_pf_'+u.id,[]),events:LS.get('gd_ev',[]).filter(x=>x.u===u.id)},null,1));
+  else if(a==='pw'&&u){armed(b,'تأكيد',async()=>{const t=uid().slice(0,10);u.salt=uid();u.hash=await hashPw(t,u.salt);U.save(us);gdLog('pw_reset',id);await renderAdmin();admMsg(`كلمة مرور مؤقتة لـ ${u.email}: ${t} — أعطها للمستخدم ليغيّرها فوراً (لن تظهر ثانية)`)})}
+  else if(a==='exp'){const t=ADM.us.find(x=>x.id===id);if(t)dl('gold-user-'+t.id+'.json',JSON.stringify({user:{name:t.name,email:t.email,created:t.created,last:t.last,logins:t.logins},lots:ADM.L[t.id]||[],events:ADM.ev.filter(x=>x.u===t.id)},null,1))}
   else if(a==='del'&&u){if(u.id===U.cur.id)return admMsg('احذف حسابك من صفحة «حسابي»');armed(b,'تأكيد الحذف',()=>delUser(u.id,false))}
+  else if(a==='promote'){const em=$('prEmail').value.trim().toLowerCase(),t=us.find(x=>x.email===em);if(!t)return admMsg('لا يوجد مستخدم بهذا البريد على هذا الجهاز');t.role='admin';U.save(us);gdLog('role',t.id);renderAdmin().then(()=>admMsg('تمت الترقية'))}
   else if(a==='saveset'){const S=SETT();S.allowReg=$('stReg').checked;S.interval=+$('stInt').value;S.banner=$('stBan').value.trim();S.sbUrl=$('stSbU').value.trim();S.sbKey=$('stSbK').value.trim();LS.set('gd_set',S);banner();gdLog('settings');admMsg('تم حفظ الإعدادات')}
-  else if(a==='expall'){const lt={};us.forEach(x=>lt[x.id]=LS.get('gd_pf_'+x.id,[]));dl('gold-all-data.json',JSON.stringify({users:us,lots:lt,ev:LS.get('gd_ev',[]),set:SETT()},null,1))}
-  else if(a==='expcsv'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl('gold-users.csv','﻿name,email,role,created,last_login,logins,disabled,lots,grams\n'+us.map(x=>{const l=LS.get('gd_pf_'+x.id,[]);return [x.name,x.email,x.role,new Date(x.created).toISOString(),new Date(x.last).toISOString(),x.logins,x.disabled,l.length,l.reduce((s,y)=>s+y.g,0)].map(q).join(',')}).join('\n'),'text/csv')}
+  else if(a==='expall'){dl('gold-all-data.json',JSON.stringify({users:ADM.us.map(x=>Object.assign({},x,{hash:undefined,salt:undefined})),lots:ADM.L,ev:ADM.ev,set:SETT()},null,1))}
+  else if(a==='expcsv'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl('gold-users.csv','﻿name,email,role,created,last_login,logins,disabled,lots,grams\n'+ADM.us.map(x=>{const l=ADM.L[x.id]||[];return [x.name,x.email,x.role,new Date(x.created).toISOString(),(x.last?new Date(x.last).toISOString():''),x.logins,x.disabled,l.length,l.reduce((s,y)=>s+y.g,0)].map(q).join(',')}).join('\n'),'text/csv')}
   else if(a==='clrev')armed(b,'تأكيد المسح',()=>{LS.set('gd_ev',[]);renderAdmin()});
   else if(a==='old')armed(b,'تأكيد',()=>{LS.set('gd_ev',LS.get('gd_ev',[]).filter(x=>x.t>Date.now()-30*864e5));renderAdmin()})}
 // ---- جدولة التحديث الحي
