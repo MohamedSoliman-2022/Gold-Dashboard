@@ -619,7 +619,7 @@ function agent(S,shift,b){
 }
 // ---- اسم المستخدم
 // ===== الحسابات والإدارة والمحفظة (محلياً على الجهاز) =====
-const SB_URL='', SB_KEY='';
+const SB_URL='https://lwrxgqlteqyszycdckpz.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx3cnhncWx0ZXF5c3p5Y2Rja3B6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzg0ODEsImV4cCI6MjExMTgxNDQ4MX0.l1nmUTE2X7XdF6Q2o-f7NsTPSvOxEEoXRcitvprKtgs';
 const DEF_NAME='', SEED=[];
 const MEM={};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in MEM?MEM[k]:d):JSON.parse(v)}catch(e){return k in MEM?MEM[k]:d}},
