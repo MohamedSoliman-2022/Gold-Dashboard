@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 @keyframes fd{from{opacity:0}to{opacity:1}}
 .ph{margin:14px 0 4px}.ph h2{font-size:19px;margin:0}.ph .note{margin-top:2px}
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:var(--mut);padding:8px 2px 7px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.nav button{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:var(--mut);padding:8px 0 7px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
 .nav button b{font-size:19px;font-weight:400;line-height:1}
 .nav button.on{color:var(--gold)}
 .nav button.on::before{content:"";position:absolute;margin-top:-8px;width:28px;height:2px;background:var(--gold);border-radius:2px}
@@ -92,6 +92,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div class="note" style="margin-top:8px">الرقم الكبير = الوسيط، والسطر الصغير = نطاق 80%. السعر الحالي: <span class="num" id="spotTxt"></span> — <span id="spotSrc"></span></div>
   </div>
 
+<div class="card"><h2>أسعار السوق المرتبطة</h2><div class="grid g4" id="mkt"></div><div class="note" style="margin-top:6px">تفاصيلها وأثرها في صفحتي «النفط» و«الدولار».</div></div>
 <div class="card ag" id="agent">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحلل الآلي — قراءة العوامل</h2><span class="chip ok">مجاني · قواعد محلية</span></div>
   <div id="agBody"></div>
@@ -129,7 +130,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 
 </section>
 <section class="page" id="p-fa">
-<div class="ph"><h2>العوامل المؤثرة</h2><div class="note">الفائدة وإيران و12 عاملاً</div></div>
+<div class="ph"><h2>العوامل المؤثرة</h2><div class="note">الفائدة وإيران و14 عاملاً</div></div>
   <div class="grid g2">
     <div class="card">
       <div class="row" style="justify-content:space-between"><h2 style="margin:0">الفائدة الأمريكية</h2><span id="fedChip" class="chip wait">جارٍ الجلب</span></div>
@@ -149,12 +150,27 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
   </div>
 
   <div class="card">
-    <h2>العوامل المؤثرة (الفائدة وإيران + 12 عاملاً) — قراءات حية</h2>
+    <h2>العوامل المؤثرة (الفائدة وإيران + 14 عاملاً) — قراءات حية</h2>
     <div class="note">أثر كل عامل يُحسب آلياً: انحراف القراءة الحية عن متوسط سنة × اتجاه التأثير المعروف (حد أقصى ±3%). العوامل التي ليس لها API مفتوح تظهر بوسم «لقطة» وأثر ثابت. الوسوم: <b>رسمي</b> بيانات حكومية/مؤسسية، <b>سوق</b> أسعار، <b>توقعات</b> أسواق تنبؤ، <b>أخبار</b> وكالات، <b>بحث</b> مراكز دراسات.</div>
-    <div class="grid g2" style="margin-top:8px"><div id="facs"></div><div class="ch" style="height:440px"><canvas id="cTor"></canvas></div></div>
+    <div class="grid g2" style="margin-top:8px"><div id="facs"></div><div class="ch" style="height:520px"><canvas id="cTor"></canvas></div></div>
     <div id="sum" class="fx" style="margin-top:8px"></div>
   </div>
 
+</section>
+<section class="page" id="p-oil">
+<div class="ph"><h2>النفط وأثره على الذهب</h2><div class="note">الأسعار وآلية التأثير وحساسية التوقع</div></div>
+<div class="card"><h2>أسعار النفط</h2><div class="grid g4" id="oilK"></div><div class="ch" id="oilCh" style="margin-top:10px"><canvas id="cOil"></canvas></div><div class="note" id="oilNote" style="margin-top:6px"></div></div>
+<div class="card"><h2>أثره على السعر والتوقعات</h2><div id="oilImp"></div></div>
+<div class="card"><h2>ماذا لو تغيّر النفط؟</h2><div id="oilSens"></div></div>
+<div class="card"><h2>مصادر</h2><div class="lk"><a href="https://fred.stlouisfed.org/series/DCOILBRENTEU" target="_blank" rel="noopener">FRED برنت<i>رسمي</i></a><a href="https://fred.stlouisfed.org/series/DCOILWTICO" target="_blank" rel="noopener">FRED WTI<i>رسمي</i></a><a href="https://www.eia.gov/outlooks/steo/" target="_blank" rel="noopener">EIA STEO<i>رسمي</i></a><a href="https://www.iea.org/reports/oil-market-report" target="_blank" rel="noopener">IEA<i>رسمي</i></a><a href="https://www.reuters.com/markets/commodities/" target="_blank" rel="noopener">Reuters<i>أخبار</i></a></div></div>
+</section>
+<section class="page" id="p-usd">
+<div class="ph"><h2>الدولار والتضخم</h2><div class="note">قوة الدولار وقيمته الشرائية وأثرهما على الذهب</div></div>
+<div class="card"><h2>الدولار الأمريكي</h2><div class="grid g4" id="usdK"></div><div class="ch" id="usdCh" style="margin-top:10px"><canvas id="cUsd"></canvas></div><div class="note" id="usdNote" style="margin-top:6px"></div></div>
+<div class="card"><h2>التضخم والقوة الشرائية</h2><div class="grid g4" id="infK"></div><div class="ch" id="infCh" style="margin-top:10px"><canvas id="cInf"></canvas></div><div id="ppTab" style="margin-top:8px"></div></div>
+<div class="card"><h2>أثرها على السعر والتوقعات</h2><div id="usdImp"></div></div>
+<div class="card"><h2>ماذا لو تغيّر الدولار أو العوائد؟</h2><div id="usdSens"></div></div>
+<div class="card"><h2>مصادر</h2><div class="lk"><a href="https://fred.stlouisfed.org/series/DTWEXBGS" target="_blank" rel="noopener">FRED الدولار الواسع<i>رسمي</i></a><a href="https://www.federalreserve.gov/releases/h10/" target="_blank" rel="noopener">الفيدرالي H.10<i>رسمي</i></a><a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">BLS CPI<i>رسمي</i></a><a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank" rel="noopener">FRED CPI<i>رسمي</i></a><a href="https://www.reuters.com/markets/currencies/" target="_blank" rel="noopener">Reuters عملات<i>أخبار</i></a></div></div>
 </section>
 <section class="page" id="p-cb">
 <div class="ph"><h2>البنوك المركزية</h2><div class="note">قرارات الفائدة القادمة</div></div>
@@ -182,7 +198,7 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
   </div>
 </section>
 </div>
-<nav class="nav" id="nav"><button data-p="home"><b>⌂</b>الرئيسية</button><button data-p="fc"><b>↗</b>التوقعات</button><button data-p="pf"><b>◈</b>محفظتي</button><button data-p="fa"><b>☰</b>العوامل</button><button data-p="cb"><b>▦</b>البنوك</button><button data-p="src"><b>⚙</b>المصادر</button></nav>
+<nav class="nav" id="nav"><button data-p="home"><b>⌂</b>الرئيسية</button><button data-p="fc"><b>↗</b>التوقعات</button><button data-p="pf"><b>◈</b>محفظتي</button><button data-p="fa"><b>☰</b>العوامل</button><button data-p="oil"><b>⛽</b>النفط</button><button data-p="usd"><b>$</b>الدولار</button><button data-p="cb"><b>▦</b>البنوك</button><button data-p="src"><b>⚙</b>المصادر</button></nav>
 <script>
 let NOCHART=false;
 if(typeof Chart==='undefined'){NOCHART=true;window.Chart=function(el,cfg){this.data=cfg.data;this.update=function(){}}}
@@ -257,9 +273,13 @@ const FACT=[
  {n:'الطلب الفعلي (مجوهرات الهند/الصين)',kind:'snap',snap:1,note:'لقطة: الانخفاض السعري يحفّز الشراء الفعلي؛ لا API مفتوحاً',src:[WGC('research/gold-demand-trends','اتجاهات الطلب'),L('LBMA','https://www.lbma.org.uk/prices-and-data/precious-metal-prices','سوق'),KITCO]},
  {n:'علاقة النفط بالذهب (نسبة الذهب/برنت)',kind:'ratio',snap:-0.4,note:'عدد براميل برنت في أونصة الذهب مقابل متوسط طويل الأجل تقديري ≈ 20 (تقديري مني). النسبة المرتفعة تعني نفطاً رخيصاً نسبياً وتحمل مخاطر عودة التضخم أو تصحيح الذهب؛ أثر صغير ومتحفظ',src:[FRED('DCOILBRENTEU','برنت'),L('EIA – أسعار الطاقة','https://www.eia.gov/petroleum/data.php','رسمي'),L('Trading Economics – برنت','https://tradingeconomics.com/commodity/brent-crude-oil','سوق'),L('Kitco – الذهب','https://www.kitco.com/charts/gold','سوق')]},
  {n:'توجه الكونجرس ومجلس الشيوخ نحو وقف الحرب',kind:'snap',snap:0.5,note:'لقطة 27 نوفمبر: رفض الشيوخ في 19 نوفمبر بنتيجة 48-51 قراراً مُقراً من النواب لإنهاء الحرب (كولينز ومركاوسكي وراند بول معه؛ تيليس تراجع)، بعد فوز الديمقراطيين في انتخابات 3 نوفمبر. القرارات رمزية وغير ملزمة عملياً، فالأثر صغير ويتداخل جزئياً مع عامل إيران',src:[L('Senate.gov – سجل التصويت','https://www.senate.gov/legislative/votes_new.htm','رسمي'),L('House Clerk – التصويت','https://clerk.house.gov/Votes','رسمي'),L('Congress.gov','https://www.congress.gov/','رسمي'),L('GovTrack – التصويتات','https://www.govtrack.us/congress/votes','بحث'),POLY,KALSHI,L('Reuters – الكونجرس','https://www.reuters.com/world/us/','أخبار')]},
- {n:'جيوسياسة أخرى وتفكيك الدولرة',kind:'snap',snap:1,note:'لقطة: أوكرانيا وتايوان والبحر الأحمر؛ لا API مفتوحاً',src:[L('Crisis Group','https://www.crisisgroup.org/crisiswatch','بحث'),L('IMF Data (COFER)','https://data.imf.org/','رسمي'),POLY,L('Reuters – العالم','https://www.reuters.com/world/','أخبار')]}
+ {n:'جيوسياسة أخرى وتفكيك الدولرة',kind:'snap',snap:1,note:'لقطة: أوكرانيا وتايوان والبحر الأحمر؛ لا API مفتوحاً',src:[L('Crisis Group','https://www.crisisgroup.org/crisiswatch','بحث'),L('IMF Data (COFER)','https://data.imf.org/','رسمي'),POLY,L('Reuters – العالم','https://www.reuters.com/world/','أخبار')]},
+ {n:'التضخم الأمريكي (CPI سنوياً)',kind:'cpi',snap:-0.5,note:'في مرحلة التشديد الحالية يرفع التضخم المرتفع احتمالات رفع الفائدة فيضغط على الذهب (قناة تقديرية مني؛ قد تتداخل جزئياً مع عامل الفيدرالي)',src:[FRED('CPIAUCSL','CPI – كل البنود'),FRED('CPILFESL','CPI الأساسي'),L('BLS – CPI','https://www.bls.gov/cpi/','رسمي'),L('Cleveland Fed – Nowcast','https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting','رسمي'),REUT]},
+ {n:'تآكل القوة الشرائية للدولار',kind:'pp',snap:0.8,note:'كلما ارتفع التضخم فوق هدف 2% تآكلت القوة الشرائية للدولار فزاد الطلب على الذهب كمخزن للقيمة؛ قناة عكسية جزئياً لعامل التضخم أعلاه (الصافي صغير عمداً)',src:[FRED('CPIAUCSL','CPI – كل البنود'),L('BLS – حاسبة التضخم','https://www.bls.gov/data/inflation_calculator.htm','رسمي'),L('WGC – الذهب والتضخم','https://www.gold.org/goldhub/research','بحث')]}
 ];
 FACT.forEach(f=>{f.tilt=f.snap;f.live=false;f.val='—';f.basis='لقطة ثابتة'});
+FACT.find(x=>x.kind==='cpi').val='3.7% (سبتمبر 2026)';FACT.find(x=>x.kind==='cpi').basis='لقطة BLS؛ لم يصدر معدل سنوي لأكتوبر';
+FACT.find(x=>x.kind==='pp').val='−3.6% خلال سنة';FACT.find(x=>x.kind==='pp').basis='لقطة من تضخم سبتمبر 3.7%';
 
 const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const mlab=h=>{const k=10+h;return MN[k%12]+' '+(2026+Math.floor(k/12))};
@@ -322,7 +342,7 @@ function update(){
   $('irP').textContent=Math.round(ST.iran.p*100)+'%';
   $('irQ').textContent=ST.iran.q?('السوق: '+ST.iran.q):'المصدر: '+ST.iran.src;
   $('irChip').className='chip '+(ST.iran.live?'ok':'wait');$('irChip').textContent=ST.iran.live?'حي':'تقدير';
-  $('sum').innerHTML=`صافي التعديل على 12 شهراً: <b class="${shift>=0?'pos':'neg'} num">${sg(shift*100)}</b> = الفائدة ${sg(S.fed*100)} + إيران ${sg(S.iran*100)} + العوامل الـ12 ${sg(S.fac*100)}${$('useAdj').checked?'':' (معطّل)'}`;
+  $('sum').innerHTML=`صافي التعديل على 12 شهراً: <b class="${shift>=0?'pos':'neg'} num">${sg(shift*100)}</b> = الفائدة ${sg(S.fed*100)} + إيران ${sg(S.iran*100)} + العوامل الـ14 ${sg(S.fac*100)}${$('useAdj').checked?'':' (معطّل)'}`;
   renderFacts(S);
   const FN=+$('fcSpan').value, HN=Math.min(+$('hsSpan').value,HIST.length), hl=HIST_LAB.slice(-HN), hv=HIST.slice(-HN);
   const fl=[],Q=[];for(let h=1;h<=FN;h++){const k=10+h;fl.push((2026+Math.floor(k/12))+'-'+String(k%12+1).padStart(2,'0'));Q.push(adjQ(baseAt(h),shift))}
@@ -345,6 +365,7 @@ function update(){
   if(!cTor){cTor=new Chart($('cTor'),{type:'bar',data:tdat,options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'}}}}})}
   else{cTor.data=tdat;cTor.update()}
   agent(S,shift,curB());
+  renderPages();
   pf();
 }
 
@@ -382,12 +403,13 @@ async function get(url,type='json',ms=9000){const c=new AbortController(),t=setT
   try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return type==='json'?await r.json():await r.text()}
   catch(e){let h=url;try{h=new URL(url).host}catch(_){}DIAG[h]=(e&&e.name==='AbortError')?'انتهت المهلة (9 ثوانٍ)':String((e&&e.message)||e);throw e}
   finally{clearTimeout(t)}}
+const SER={};
 async function fredSeries(id){const t=await get('https://fred.stlouisfed.org/graph/fredgraph.csv?id='+id,'text');
-  return t.trim().split('\n').slice(1).map(r=>r.split(',')).filter(r=>r[1]&&r[1]!=='.'&&!isNaN(+r[1])).map(r=>({d:r[0],v:+r[1]}))}
-function zinfo(s,win){const a=s.slice(-win).map(x=>x.v),last=a[a.length-1],m=a.reduce((x,y)=>x+y,0)/a.length,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1e-9;return{last,m,z:(last-m)/sd,d:s[s.length-1].d}}
+  const a=t.trim().split('\n').slice(1).map(r=>r.split(',')).filter(r=>r[1]&&r[1]!=='.'&&!isNaN(+r[1])).map(r=>({d:r[0],v:+r[1]}));SER[id]=a;return a}
+function zinfo(s,win){const a=s.slice(-win).map(x=>x.v),last=a[a.length-1],m=a.reduce((x,y)=>x+y,0)/a.length,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1e-9;return{last,m,sd,z:(last-m)/sd,d:s[s.length-1].d}}
 async function liveFred(x){
   try{const s=await fredSeries(x.id),i=zinfo(s,x.win),z=clamp(x.dir*i.z,-2,2);
-    x.last=i.last;x.tilt=Math.round(z/2*MAXTILT*10)/10;x.live=true;x.val=i.last.toFixed(2)+x.unit;
+    x.last=i.last;x.m=i.m;x.sd=i.sd;x.tilt=Math.round(z/2*MAXTILT*10)/10;x.live=true;x.val=i.last.toFixed(2)+x.unit;
     x.basis=`${i.d} · متوسط ${x.win==12?'12 شهراً':'سنة'} ${i.m.toFixed(2)} (${i.z>=0?'+':''}${i.z.toFixed(1)}σ)`;chip(x.id,'FRED '+x.id,'ok','حي')}
   catch(e){chip(x.id,'FRED '+x.id,'no','محجوب – لقطة')}
 }
@@ -421,6 +443,8 @@ async function liveRun(){
   try{const [u,l]=await Promise.all([fredSeries('DFEDTARU'),fredSeries('DFEDTARL')]);ST.fed.hi=u[u.length-1].v;ST.fed.lo=l[l.length-1].v;chip('fedrate','FRED DFEDTARU','ok','حي')}catch(e){chip('fedrate','FRED DFEDTARU','no','لقطة')}
   update();
   await Promise.all(FACT.filter(x=>x.kind==='fred').map(liveFred));update();
+  await liveCpi();update();
+  await livePages();update();
   // الدين الأمريكي
   const fis=FACT.find(x=>x.kind==='fis');
   try{const j=await get('https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page%5Bsize%5D=260&fields=record_date,tot_pub_debt_out_amt');
@@ -462,6 +486,73 @@ async function liveRun(){
   update();
 }
 
+
+// ---- التضخم والقوة الشرائية
+const ym=d=>d.slice(0,7);
+function yoySeries(a){const m={};a.forEach(x=>m[ym(x.d)]=x.v);const o=[];a.forEach(x=>{const [y,mo]=ym(x.d).split('-'),k=(+y-1)+'-'+mo;if(m[k])o.push({d:x.d,v:(x.v/m[k]-1)*100})});return o}
+const CP={};
+async function liveCpi(){
+  const c=FACT.find(x=>x.kind==='cpi'),p=FACT.find(x=>x.kind==='pp');
+  try{const a=await fredSeries('CPIAUCSL'),y=yoySeries(a);if(y.length<14)throw 0;
+    const last=y[y.length-1],w=y.slice(-36).map(x=>x.v),m=w.reduce((u,v)=>u+v,0)/w.length,sd=Math.sqrt(w.reduce((u,v)=>u+(v-m)**2,0)/w.length)||1e-9,z=clamp(-(last.v-m)/sd,-2,2);
+    Object.assign(CP,{cpi:a,yoy:y,last:last.v,d:last.d,live:true});
+    c.live=true;c.tilt=Math.round(z/2*1.5*10)/10;c.val=last.v.toFixed(1)+'%';c.basis=`${last.d.slice(0,7)} · متوسط 3 سنوات ${m.toFixed(1)}% (${(-z)>=0?'+':''}${(-z).toFixed(1)}σ)`;
+    p.live=true;p.tilt=Math.round(clamp((last.v-2)/2,-1,1)*10)/10;p.val=(-100*(1-1/(1+last.v/100))).toFixed(1)+'% خلال سنة';p.basis=`من تضخم ${last.v.toFixed(1)}% مقابل هدف 2%`;
+    chip('cpi','FRED CPIAUCSL','ok','حي')}
+  catch(e){chip('cpi','FRED CPIAUCSL','no','محجوب – لقطة')}
+}
+async function livePages(){
+  const ids=['DCOILWTICO','DEXUSEU','DEXJPUS','CPILFESL'];
+  await Promise.all(ids.map(async id=>{try{await fredSeries(id);chip(id,'FRED '+id,'ok','حي')}catch(e){chip(id,'FRED '+id,'no','محجوب – لقطة')}}));
+}
+// ---- صفحتا النفط والدولار
+const MK={brent:[94.95,'27 نوفمبر'],wti:[85.06,'18 نوفمبر'],dxy:[103.8,'19 نوفمبر'],eur:[1.11,'11 نوفمبر'],jpy:[159.3,'17 نوفمبر'],cpi:[3.7,'سبتمبر 2026'],core:[2.6,'سبتمبر 2026']};
+const lastS=id=>{const a=SER[id];return a&&a.length?a[a.length-1]:null};
+const kp=(l,v,r,live)=>`<div class="kpi"><div class="l">${l} <span class="chip ${live?'ok':'wait'}">${live?'حي':'لقطة'}</span></div><div class="v">${v}</div><div class="r">${r||''}</div></div>`;
+const effUsd=(t,h)=>{const q=adjQ(Object.assign(baseAt(12),{h:Math.max(h,1)}),0)[1];return q*(Math.exp(Math.log(1+t/100)*Math.min(h,12)/12)-1)};
+const effTxt=(t,b)=>{const e=effUsd(t,b.h);return `<b class="num ${e>=0?'pos':'neg'}">${e>=0?'+':'−'}${f0(Math.abs(e))}$</b> للأونصة (<span class="num">${e>=0?'+':'−'}${f2(Math.abs(e)*SAR/G)}</span> ريال للجرام)`};
+const impRow=(x,b)=>x?`<div class="fr"><div class="t"><span><b>${x.n}</b> <span class="chip ${x.live?'ok':'wait'}">${x.live?'حي':'لقطة'}</span></span><b class="num ${x.tilt>=0?'pos':'neg'}">${sg(x.tilt)}</b></div><div class="d">${x.val!=='—'?x.val+' — ':''}${x.basis}<br>الأثر على وسيط الأونصة في أفق «${b.l}»: ${effTxt(x.tilt,b)}</div></div>`:'';
+const sens=(x,delta,lab)=>{if(!x||x.m==null)return `<tr><td>${lab}</td><td colspan="2" class="note">يتطلب قراءة حية</td></tr>`;
+  const t2=clamp(x.dir*(x.last+delta-x.m)/x.sd,-2,2)/2*MAXTILT,d=t2-x.tilt;return `<tr><td>${lab}</td><td class="num ${d>=0?'pos':'neg'}">${sg(d)}</td><td>${effTxt(d,curB())}</td></tr>`};
+function mkChart(ref,id,labels,sets){
+  const el=$(id);if(!el)return ref;const ds=sets.map(s=>Object.assign({pointRadius:0,tension:.2,borderWidth:2},s));
+  if(!ref){return new Chart(el,{type:'line',data:{labels,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:ds.length>1}},scales:{x:{ticks:{maxTicksLimit:6}}}}})}
+  ref.data.labels=labels;ref.data.datasets=ds;ref.update();return ref}
+let cOil,cUsd,cInf;
+function renderPages(){
+  const b=curB(),F=n=>FACT.find(x=>x.id===n),K=k=>FACT.find(x=>x.kind===k);
+  // النفط
+  const br=lastS('DCOILBRENTEU'),wt=lastS('DCOILWTICO'),brv=br?br.v:MK.brent[0],wtv=wt?wt.v:MK.wti[0];
+  $('oilK').innerHTML=kp('برنت ($/برميل)',f2(brv),br?br.d:MK.brent[1],!!br)+kp('WTI ($/برميل)',f2(wtv),wt?wt.d:MK.wti[1],!!wt)+kp('فارق برنت–WTI',f2(brv-wtv)+'$','',!!(br&&wt))+kp('براميل برنت في أونصة الذهب',(spot/brv).toFixed(1),'المتوسط التقديري ≈ 20',!!br&&goldLive);
+  const oa=SER.DCOILBRENTEU,ow=SER.DCOILWTICO;
+  if(oa&&!NOCHART){const n=252,A=oa.slice(-n);const mw={};(ow||[]).forEach(x=>mw[x.d]=x.v);
+    cOil=mkChart(cOil,'cOil',A.map(x=>x.d.slice(2)),[{label:'برنت',data:A.map(x=>x.v),borderColor:'#e0b34a'},{label:'WTI',data:A.map(x=>mw[x.d]??null),borderColor:'#9aa3b2',spanGaps:true}]);$('oilCh').style.display='block';$('oilNote').textContent='آخر 12 شهراً (FRED، بيانات يومية).'}
+  else{$('oilCh').style.display='none';$('oilNote').textContent=oa?'مكتبة الرسوم لم تُحمَّل.':'الرسم يظهر عند الاتصال الحي بـ FRED؛ الأرقام أعلاه لقطات مؤرخة.'}
+  $('oilImp').innerHTML=impRow(F('DCOILBRENTEU'),b)+impRow(K('ratio'),b)+`<div class="note" style="margin-top:6px">آلية الأثر في النموذج: ارتفاع النفط عن متوسط سنته يرفع توقعات التضخم وبالتالي احتمال رفع الفائدة، فيضغط على الذهب في مرحلة التشديد الحالية، ويحدث العكس عند الهبوط. وإذا انتهت حرب إيران فهبط النفط، فهذا يخفف الضغط (قناة تضاف إلى أثر «إيران وهرمز»). هذه علاقة تقديرية وليست ثابتة تاريخياً: ارتبط الذهب والنفط بعلاقة موجبة في فترات الأزمات.</div>`;
+  $('oilSens').innerHTML='<table>'+sens(F('DCOILBRENTEU'),10,'برنت +10$')+sens(F('DCOILBRENTEU'),-10,'برنت −10$')+sens(F('DCOILBRENTEU'),20,'برنت +20$')+'</table><div class="note">التغير في الأثر عن وضعه الحالي، وفق دالة العامل (انحراف عن متوسط سنة).</div>';
+  // الدولار والتضخم
+  const dx=lastS('DTWEXBGS'),eu=lastS('DEXUSEU'),jp=lastS('DEXJPUS');
+  $('usdK').innerHTML=kp('مؤشر الدولار الواسع (FRED)',dx?dx.v.toFixed(2):'—',dx?dx.d:'غير متاح بلا اتصال',!!dx)+kp('DXY (6 عملات)',MK.dxy[0].toFixed(1),'لقطة '+MK.dxy[1]+' (أعلى مستوى منذ 18 شهراً)',false)+kp('اليورو/دولار',eu?(+eu.v).toFixed(4):MK.eur[0].toFixed(2),eu?eu.d:'لقطة '+MK.eur[1],!!eu)+kp('دولار/ين',jp?(+jp.v).toFixed(2):MK.jpy[0].toFixed(1),jp?jp.d:'لقطة '+MK.jpy[1],!!jp);
+  const da=SER.DTWEXBGS;
+  if(da&&!NOCHART){const A=da.slice(-252);cUsd=mkChart(cUsd,'cUsd',A.map(x=>x.d.slice(2)),[{label:'مؤشر الدولار الواسع',data:A.map(x=>x.v),borderColor:'#e0b34a'}]);$('usdCh').style.display='block';$('usdNote').textContent='آخر 12 شهراً (FRED).'}
+  else{$('usdCh').style.display='none';$('usdNote').textContent=da?'مكتبة الرسوم لم تُحمَّل.':'الرسم يظهر عند الاتصال الحي.'}
+  const yl=CP.live?CP.last:MK.cpi[0],core=SER.CPILFESL?yoySeries(SER.CPILFESL).slice(-1)[0]:null;
+  $('infK').innerHTML=kp('التضخم السنوي (CPI)',yl.toFixed(1)+'%',CP.live?CP.d.slice(0,7):MK.cpi[1],!!CP.live)+kp('التضخم الأساسي',(core?core.v:MK.core[0]).toFixed(1)+'%',core?core.d.slice(0,7):MK.core[1],!!core)+kp('قوة $100 بعد سنة',(100/(1+yl/100)).toFixed(1)+'$','بالقوة الشرائية الحالية',!!CP.live)+kp('هدف الفيدرالي','2.0%','الفجوة '+(yl-2>=0?'+':'')+(yl-2).toFixed(1)+' نقطة',true);
+  if(CP.live&&!NOCHART){const A=CP.yoy.slice(-36),C=SER.CPILFESL?yoySeries(SER.CPILFESL):[],mc={};C.forEach(x=>mc[x.d]=x.v);
+    cInf=mkChart(cInf,'cInf',A.map(x=>x.d.slice(0,7)),[{label:'CPI',data:A.map(x=>x.v),borderColor:'#e5594f'},{label:'الأساسي',data:A.map(x=>mc[x.d]??null),borderColor:'#9aa3b2',spanGaps:true}]);$('infCh').style.display='block'}
+  else $('infCh').style.display='none';
+  // جدول القوة الشرائية
+  if(CP.live){const a=CP.cpi,now=a[a.length-1],rows=[[1,'قبل سنة'],[3,'قبل 3 سنوات'],[5,'قبل 5 سنوات'],[10,'قبل 10 سنوات']].map(([y,l])=>{const t=ym(now.d).split('-'),k=(+t[0]-y)+'-'+t[1],o=a.find(x=>ym(x.d)===k);return o?`<tr><td>${l}</td><td class="num">${f2(100*now.v/o.v)}$ اليوم تعادل 100$ حينها</td><td class="num neg">${sg(-(1-o.v/now.v)*100)} قوة شرائية</td></tr>`:''}).join('');
+    let g='';if(HIST.length){const k0=HIST_LAB[0],o=a.find(x=>ym(x.d)===k0);if(o){const nom=(spot/HIST[0]-1)*100,real=(spot/HIST[0]/(now.v/o.v)-1)*100;g=`<div class="fx" style="margin-top:8px">الذهب منذ ${k0}: <b class="num ${nom>=0?'pos':'neg'}">${sg(nom)}</b> اسمياً و<b class="num ${real>=0?'pos':'neg'}">${sg(real)}</b> بعد خصم التضخم.</div>`}}
+    $('ppTab').innerHTML='<table>'+rows+'</table>'+g}
+  else $('ppTab').innerHTML='<div class="note">جدول القوة الشرائية يحتاج بيانات CPI الحية من FRED.</div>';
+  $('usdImp').innerHTML=impRow(F('DTWEXBGS'),b)+impRow(F('DFII10'),b)+impRow(K('cpi'),b)+impRow(K('pp'),b)+`<div class="note" style="margin-top:6px">قراءة الصفحة: الدولار الأقوى يجعل الذهب أغلى لحاملي العملات الأخرى فيضغط على سعره، وعوائد حقيقية أعلى تزيد كلفة حيازة ذهب بلا عائد. أما تآكل القوة الشرائية فيدعم الذهب كمخزن للقيمة، لذلك أبقيت قناتي التضخم متعاكستين وصافيهما صغيراً.</div>`;
+  $('usdSens').innerHTML='<table>'+sens(F('DTWEXBGS'),(F('DTWEXBGS').last||120)*0.02,'الدولار الواسع +2%')+sens(F('DTWEXBGS'),-(F('DTWEXBGS').last||120)*0.02,'الدولار الواسع −2%')+sens(F('DFII10'),0.5,'العائد الحقيقي +0.5 نقطة')+sens(F('DFII10'),-0.5,'العائد الحقيقي −0.5 نقطة')+'</table><div class="note">التغير في الأثر عن وضعه الحالي، وفق دالة العامل.</div>';
+  // شريط السوق في الرئيسية
+  const mk=(l,v,live)=>`<div class="kpi"><div class="l">${l} <span class="chip ${live?'ok':'wait'}">${live?'حي':'لقطة'}</span></div><div class="v" style="font-size:19px">${v}</div></div>`;
+  $('mkt').innerHTML=mk('برنت',f2(brv)+'$',!!br)+mk('WTI',f2(wtv)+'$',!!wt)+mk('الدولار الواسع',dx?dx.v.toFixed(1):'DXY '+MK.dxy[0].toFixed(1),!!dx)+mk('التضخم CPI',yl.toFixed(1)+'%',!!CP.live);
+}
+
 // ---- المحلل الآلي (قواعد محلية، بلا خدمات مدفوعة)
 const Phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
 function agent(S,shift,b){
@@ -497,12 +588,12 @@ update();live();setInterval(live,60000);
 </script>
 <script>
 (function(){
-const P=['home','fc','pf','fa','cb','src'];
+const P=['home','fc','pf','fa','oil','usd','cb','src'];
 function show(k){if(P.indexOf(k)<0)k='home';
  P.forEach(p=>{document.getElementById('p-'+p).classList.toggle('on',p===k)});
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
  window.scrollTo(0,0);
- setTimeout(()=>{[typeof cFan!=='undefined'&&cFan,typeof cFed!=='undefined'&&cFed,typeof cTor!=='undefined'&&cTor,typeof cPf!=='undefined'&&cPf].forEach(c=>{if(c){try{c.resize();c.update()}catch(e){}}})},30)}
+ setTimeout(()=>{[typeof cFan!=='undefined'&&cFan,typeof cFed!=='undefined'&&cFed,typeof cTor!=='undefined'&&cTor,typeof cPf!=='undefined'&&cPf,typeof cOil!=='undefined'&&cOil,typeof cUsd!=='undefined'&&cUsd,typeof cInf!=='undefined'&&cInf].forEach(c=>{if(c){try{c.resize();c.update()}catch(e){}}})},30)}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.p}));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1));
