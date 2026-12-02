@@ -63,15 +63,41 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 .ag .st{font-size:20px;font-weight:700;margin:4px 0}.ag ul{margin:6px 0;padding-inline-start:18px}.ag li{margin:4px 0;font-size:13px}
 .ag .bx{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0}
 .ag h3{font-size:13.5px;margin:8px 0 2px;color:var(--gold)}
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:20px 14px}
+#auth .bx{width:100%;max-width:420px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-top:6vh}
+#auth h1{font-size:20px;margin:0 0 4px;text-align:center}
+#auth input{width:100%;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:15px;margin:4px 0 8px;direction:ltr;text-align:right}
+#auth input#aName{direction:rtl}
+#auth .tabs{display:flex;gap:6px;margin:12px 0}#auth .tabs button{flex:1}#auth .tabs button.on{border-color:var(--gold);color:var(--gold)}
+#auth .go{width:100%;background:var(--gold);color:#111;border:0;font-weight:700;padding:11px}
+#auth .ap{width:100%;margin-top:8px;opacity:.55}
+.bx2{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin:6px 0}.bx2 summary{cursor:pointer}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px}.bar .n{width:34%;min-width:0;overflow-wrap:anywhere}.bar .b{flex:1;background:var(--in);border-radius:6px;height:14px;overflow:hidden}.bar .b i{display:block;height:100%;background:var(--gold)}.bar .v{width:38px;text-align:left;direction:ltr}
+.adb{font-size:11.5px;padding:4px 8px;margin:2px}.adb.dg{border-color:var(--dn);color:var(--dn)}
+.hdr-note{background:var(--in);border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:12.5px;margin:8px 0}
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><div class="un"><h1>لوحة توقع الذهب حتى 2027</h1><input id="uname" placeholder="👤 اسم المستخدم" maxlength="24" aria-label="اسم المستخدم"></div>
+<div id="auth" style="display:none"><div class="bx">
+<h1>لوحة الذهب</h1><div class="note" style="text-align:center">إدارة المحفظة وتوقع أسعار الذهب</div>
+<div class="tabs"><button id="tLogin" class="on">دخول</button><button id="tReg">إنشاء حساب</button></div>
+<div id="fReg" style="display:none"><label class="note">الاسم</label><input id="aName" maxlength="30" autocomplete="name"></div>
+<label class="note">البريد الإلكتروني</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
+<label class="note">كلمة المرور</label><input id="aPw" type="password" autocomplete="current-password">
+<div id="fReg2" style="display:none"><label class="note">تأكيد كلمة المرور (8 أحرف على الأقل)</label><input id="aPw2" type="password" autocomplete="new-password"></div>
+<div id="aErr" class="note neg" style="min-height:20px"></div>
+<button class="go" id="aGo">دخول</button>
+<button class="ap" disabled> Apple — غير متاح: يتطلب خادماً وحساب Apple Developer</button>
+<div class="note" style="margin-top:12px">الحسابات وبياناتها محفوظة على هذا الجهاز فقط وكلمات المرور مشفّرة (PBKDF2). لا يوجد استرداد بالبريد: المدير يعيد تعيين كلمة المرور. أول حساب يُنشأ يصبح المدير.</div>
+<div class="note" style="margin-top:6px"><a href="#" id="aReset" style="color:var(--mut)">إعادة ضبط التطبيق ومسح كل بياناته من هذا الجهاز</a></div>
+</div></div>
+<div class="top"><div class="in"><div class="un"><h1>لوحة توقع الذهب حتى 2027</h1><button id="uBtn" class="chip" style="cursor:pointer;font-size:12px" aria-label="حسابي">👤 دخول</button></div>
   <div class="sub">لا توجد مدخلات يدوية: كل قراءة تُجلب حياً من واجهات مفتوحة، وإن حُجبت تُستخدم لقطة محفوظة مع وسم واضح.</div>
-  <div class="row" style="margin:8px 0"><span id="clock" class="chip" title="التوقيت الرسمي: الرياض (UTC+3)"></span><span id="lastUp" class="chip wait">جارٍ التحديث…</span><button id="refresh">تحديث الآن</button><span class="note">يتجدد تلقائياً كل دقيقة</span></div>
+  <div class="row" style="margin:8px 0"><span id="clock" class="chip" title="التوقيت الرسمي: الرياض (UTC+3)"></span><span id="lastUp" class="chip wait">جارٍ التحديث…</span><button id="refresh">تحديث الآن</button><span class="chip" id="nxt"></span></div>
 
 </div></div>
 <div class="wrap">
+  <div id="sysB" class="hdr-note" style="display:none"></div>
   <div id="banner" class="card note" style="display:none;border-color:var(--dn);color:var(--tx)"></div>
 <section class="page" id="p-home">
 <div class="ph"><h2>الرئيسية</h2><div class="note">الأسعار المتوقعة بعد تطبيق الفائدة وإيران والعوامل</div></div>
@@ -113,10 +139,11 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 <div class="ph"><h2>محفظتي</h2><div class="note">قيمة ذهبك الحالية والمتوقعة</div></div>
   <div class="card" id="pf">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">محفظتي الذهبية</h2><span class="chip ok">بياناتك أنت</span></div>
-    <div class="row" style="margin:6px 0">
-      <label class="note">الكمية (جرام) <input id="pfG" type="number" step="0.01" min="0" placeholder="مثال: 100"></label>
-      <label class="note">إجمالي التكلفة (ريال) <input id="pfC" type="number" step="0.01" min="0" placeholder="إجمالي ما دفعته"></label>
-    </div>
+    <input id="pfG" type="hidden"><input id="pfC" type="hidden">
+    <details class="bx2" open><summary><b>مراكزي (عمليات الشراء)</b> <span class="note" id="lotSum"></span></summary>
+      <div class="row" style="margin:8px 0"><label class="note">جرامات <input id="lG" type="number" step="0.01" min="0" placeholder="100"></label><label class="note">إجمالي التكلفة (ريال) <input id="lC" type="number" step="0.01" min="0" placeholder="مثال: 40000"></label><label class="note">التاريخ <input id="lD" type="date" style="width:150px"></label><label class="note">ملاحظة <input id="lN" type="text" maxlength="40" style="width:130px;direction:rtl"></label><button id="lAdd">إضافة</button></div>
+      <div id="lErr" class="note neg"></div><div id="lots"></div>
+    </details>
     <div class="grid g4">
       <div class="kpi"><div class="l">القيمة الحالية</div><div class="v" id="pf_val">—</div><div class="r" id="pf_val2"></div></div>
       <div class="kpi"><div class="l">الربح / الخسارة الآن</div><div class="v" id="pf_pnl">—</div><div class="r" id="pf_pnl2"></div></div>
@@ -171,6 +198,16 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 <div class="card"><h2>أثرها على السعر والتوقعات</h2><div id="usdImp"></div></div>
 <div class="card"><h2>ماذا لو تغيّر الدولار أو العوائد؟</h2><div id="usdSens"></div></div>
 <div class="card"><h2>مصادر</h2><div class="lk"><a href="https://fred.stlouisfed.org/series/DTWEXBGS" target="_blank" rel="noopener">FRED الدولار الواسع<i>رسمي</i></a><a href="https://www.federalreserve.gov/releases/h10/" target="_blank" rel="noopener">الفيدرالي H.10<i>رسمي</i></a><a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">BLS CPI<i>رسمي</i></a><a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank" rel="noopener">FRED CPI<i>رسمي</i></a><a href="https://www.reuters.com/markets/currencies/" target="_blank" rel="noopener">Reuters عملات<i>أخبار</i></a></div></div>
+</section>
+<section class="page" id="p-acct">
+<div class="ph"><h2>حسابي</h2><div class="note">بياناتك وإعداداتك</div></div>
+<div class="card"><div id="acInfo"></div><div class="row" style="margin-top:8px"><label class="note">الاسم <input id="acName" maxlength="30" style="width:160px;direction:rtl"></label><button id="acSave">حفظ</button></div></div>
+<div class="card"><h2>تغيير كلمة المرور</h2><div class="row"><input id="pwOld" type="password" placeholder="الحالية" style="width:140px"><input id="pwNew" type="password" placeholder="الجديدة (8+)" style="width:140px"><button id="pwGo">تغيير</button></div><div id="pwMsg" class="note"></div></div>
+<div class="card"><h2>بياناتي</h2><div class="row"><button id="myExp">تصدير بياناتي (JSON)</button><button id="myDel" class="adb dg">حذف حسابي نهائياً</button><button id="myOut">تسجيل الخروج</button><button id="toAdm" style="display:none">لوحة الإدارة ←</button></div><div id="acMsg" class="note"></div></div>
+</section>
+<section class="page" id="p-adm">
+<div class="ph"><h2>لوحة الإدارة</h2><div class="note">إحصاءات الاستخدام وإدارة الحسابات واتخاذ قرارات التطوير</div></div>
+<div id="admBody"></div>
 </section>
 <section class="page" id="p-cb">
 <div class="ph"><h2>البنوك المركزية</h2><div class="note">قرارات الفائدة القادمة</div></div>
@@ -299,8 +336,6 @@ const curB=()=>{const z=HZ[+$('hz').value];return Object.assign(baseAt(z.h),{l:z
 (()=>{let h='',g='';HZ.forEach((z,i)=>{if(z.g!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${z.g}">`;g=z.g}h+=`<option value="${i}" ${z.h===12&&z.g==='سنوات'?'selected':''}>${z.l}</option>`});$('hz').innerHTML=h+'</optgroup>'})();
 ['fcSpan','hsSpan'].forEach(id=>$(id).addEventListener('input',update));
 $('hz').addEventListener('input',update);$('useAdj').addEventListener('input',update);
-try{const s=JSON.parse(localStorage.getItem('pf')||'null');if(s&&s.g>0&&s.c>0){$('pfG').value=s.g;$('pfC').value=s.c}}catch(e){}
-['pfG','pfC'].forEach(id=>$(id).addEventListener('input',()=>{try{localStorage.setItem('pf',JSON.stringify({g:$('pfG').value,c:$('pfC').value}))}catch(e){}pf()}));
 
 function updRatio(){
   const r=FACT.find(x=>x.kind==='ratio'),o=FACT.find(x=>x.id==='DCOILBRENTEU');if(!r||!o)return;
@@ -416,9 +451,10 @@ async function liveFred(x){
 const ksa=d=>d.toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true});
 setInterval(()=>{$('clock').textContent=ksa(new Date())},1000);$('clock').textContent=ksa(new Date());
 let busy=false,goldLive=false;
-async function live(){
+let lastRun=0,fails=0;
+async function live(force){
   if(busy)return;busy=true;okCount=0;DIAG={};
-  try{await liveRun()}finally{busy=false;stamp()}
+  try{await liveRun()}finally{busy=false;lastRun=Date.now();stamp();fails=goldLive?0:fails+1;if(window.gdLog)gdLog('live',(goldLive?'1':'0')+':'+okCount)}
 }
 function stamp(){
   const t=ksa(new Date());
@@ -581,15 +617,166 @@ function agent(S,shift,b){
   <div class="note">قراءة آلية مبنية على قواعد ثابتة تُطبَّق على أرقام النموذج والعوامل، ولا تستخدم أي خدمة مدفوعة. هي معلومات وليست توصية شراء أو بيع.</div>`;
 }
 // ---- اسم المستخدم
-(()=>{const DEF='';let n='';try{n=localStorage.getItem('uname')}catch(e){}if(n===null||n===undefined)n=DEF;$('uname').value=n;
-$('uname').addEventListener('input',()=>{try{localStorage.setItem('uname',$('uname').value)}catch(e){}})})();
-$('refresh').addEventListener('click',()=>{$('lastUp').className='chip wait';$('lastUp').textContent='جارٍ التحديث…';live()});
-update();live();setInterval(live,60000);
+// ===== الحسابات والإدارة والمحفظة (محلياً على الجهاز) =====
+const DEF_NAME='', SEED=[];
+const MEM={};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in MEM?MEM[k]:d):JSON.parse(v)}catch(e){return k in MEM?MEM[k]:d}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){MEM[k]=v;return false}},
+ del(k){delete MEM[k];try{localStorage.removeItem(k)}catch(e){}}};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+var U={all:()=>LS.get('gd_users',[]),save:a=>LS.set('gd_users',a),cur:null};
+const SETT=()=>Object.assign({allowReg:true,interval:60,banner:''},LS.get('gd_set',{}));
+function gdLog(e,m){const a=LS.get('gd_ev',[]);a.push({t:Date.now(),u:U.cur?U.cur.id:null,e,m:m||''});if(a.length>3000)a.splice(0,a.length-3000);LS.set('gd_ev',a)}
+const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(pw,salt){if(!(window.crypto&&crypto.subtle))throw 'المتصفح لا يدعم التشفير المطلوب (افتح الصفحة عبر https)';
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+const dstr=t=>t?new Date(t).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}):'—';
+const FAILS={};
+function setSession(u){U.cur=u;LS.set('gd_sess',{id:u.id});$('auth').style.display='none';afterLogin()}
+function afterLogin(){const u=U.cur;$('uBtn').textContent='👤 '+u.name+(u.role==='admin'?' · مدير':'');syncPf();banner();renderAcct()}
+async function register(email,name,pw,pw2){
+  email=email.trim().toLowerCase();name=name.trim()||email.split('@')[0];
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw 'بريد إلكتروني غير صالح';
+  if(pw.length<8)throw 'كلمة المرور 8 أحرف على الأقل';
+  if(pw!==pw2)throw 'كلمتا المرور غير متطابقتين';
+  const a=U.all();if(a.some(u=>u.email===email))throw 'هذا البريد مسجل مسبقاً';
+  if(a.length&&!SETT().allowReg)throw 'التسجيل مغلق من المدير';
+  const salt=uid(),h=await hashPw(pw,salt),u={id:uid(),email,name,salt,hash:h,role:a.length?'user':'admin',created:Date.now(),last:Date.now(),logins:1,disabled:false};
+  a.push(u);if(!U.save(a))throw 'التخزين غير متاح في هذا المتصفح';
+  if(a.length===1&&SEED.length)LS.set('gd_pf_'+u.id,SEED.map(x=>Object.assign({},x,{id:uid()})));
+  setSession(u);gdLog('reg')}
+async function login(email,pw){
+  email=email.trim().toLowerCase();const f=FAILS[email]||{n:0,t:0};
+  if(f.n>=5&&Date.now()-f.t<60000)throw 'محاولات كثيرة، انتظر دقيقة';
+  const a=U.all(),u=a.find(x=>x.email===email);
+  const ok=u&&(await hashPw(pw,u.salt))===u.hash;
+  if(!ok){FAILS[email]={n:f.n+1,t:Date.now()};if(u){U.cur=u;gdLog('login_fail');U.cur=null}throw 'بريد أو كلمة مرور غير صحيحة'}
+  if(u.disabled)throw 'هذا الحساب معطّل من المدير';
+  delete FAILS[email];u.last=Date.now();u.logins=(u.logins||0)+1;U.save(a);setSession(u);gdLog('login')}
+function logout(){gdLog('logout');U.cur=null;LS.del('gd_sess');$('uBtn').textContent='👤 دخول';$('pfG').value='';$('pfC').value='';update();showAuth()}
+function showAuth(){$('auth').style.display='flex';$('aErr').textContent='';$('aPw').value='';$('aPw2').value=''}
+let authMode='login';
+function authTab(m){authMode=m;$('tLogin').classList.toggle('on',m==='login');$('tReg').classList.toggle('on',m==='reg');$('fReg').style.display=$('fReg2').style.display=m==='reg'?'block':'none';$('aGo').textContent=m==='reg'?'إنشاء الحساب':'دخول';$('aPw').autocomplete=m==='reg'?'new-password':'current-password';$('aErr').textContent='';
+  if(m==='reg'&&!$('aName').value&&!U.all().length)$('aName').value=DEF_NAME}
+function initAuth(){
+  $('tLogin').onclick=()=>authTab('login');$('tReg').onclick=()=>authTab('reg');
+  $('aGo').onclick=async()=>{$('aErr').textContent='';$('aGo').disabled=true;try{if(authMode==='reg')await register($('aEmail').value,$('aName').value,$('aPw').value,$('aPw2').value);else await login($('aEmail').value,$('aPw').value)}catch(e){$('aErr').textContent=String(e)}finally{$('aGo').disabled=false}};
+  ['aEmail','aPw','aPw2','aName'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()}));
+  $('aReset').onclick=e=>{e.preventDefault();if($('aReset').dataset.a){Object.keys(localStorage).filter(k=>k.startsWith('gd_')).forEach(k=>localStorage.removeItem(k));location.reload()}else{$('aReset').dataset.a=1;$('aReset').textContent='اضغط مرة أخرى للتأكيد: سيُمسح كل شيء';setTimeout(()=>{delete $('aReset').dataset.a;$('aReset').textContent='إعادة ضبط التطبيق ومسح كل بياناته من هذا الجهاز'},4000)}};
+  $('uBtn').onclick=()=>{location.hash=U.cur?'acct':''};
+  const a=U.all();authTab(a.length?'login':'reg');
+  const ss=LS.get('gd_sess',null),u=ss&&a.find(x=>x.id===ss.id&&!x.disabled);
+  if(u){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
+  // حساب
+  $('acSave').onclick=()=>{const n=$('acName').value.trim();if(!n)return;const a=U.all(),u=a.find(x=>x.id===U.cur.id);u.name=n;U.save(a);U.cur=u;afterLogin()};
+  $('pwGo').onclick=async()=>{const m=$('pwMsg');try{const a=U.all(),u=a.find(x=>x.id===U.cur.id);if((await hashPw($('pwOld').value,u.salt))!==u.hash)throw 'كلمة المرور الحالية غير صحيحة';if($('pwNew').value.length<8)throw 'الجديدة 8 أحرف على الأقل';u.salt=uid();u.hash=await hashPw($('pwNew').value,u.salt);U.save(a);U.cur=u;$('pwOld').value=$('pwNew').value='';m.className='note pos';m.textContent='تم تغيير كلمة المرور'}catch(e){m.className='note neg';m.textContent=String(e)}};
+  $('myOut').onclick=logout;$('toAdm').onclick=()=>{location.hash='adm'};
+  $('myExp').onclick=()=>dl('gold-my-data.json',JSON.stringify({user:{name:U.cur.name,email:U.cur.email,created:U.cur.created},lots:lots()},null,1));
+  $('myDel').onclick=()=>armed($('myDel'),'تأكيد الحذف النهائي',()=>delUser(U.cur.id,true));
+  // محفظة
+  $('lD').value=new Date().toISOString().slice(0,10);
+  $('lAdd').onclick=()=>{const g=+$('lG').value,c=+$('lC').value;if(!(g>0&&c>0)){$('lErr').textContent='أدخل جرامات وتكلفة أكبر من صفر';return}$('lErr').textContent='';const a=lots();a.push({id:uid(),g,c,d:$('lD').value,n:$('lN').value.slice(0,40)});LS.set(lotsKey(),a);$('lG').value=$('lC').value=$('lN').value='';gdLog('lot_add');syncPf()};
+  $('lots').addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.del;if(!id)return;armed(e.target,'تأكيد',()=>{LS.set(lotsKey(),lots().filter(x=>x.id!==id));gdLog('lot_del');syncPf()})});
+  $('admBody').addEventListener('click',admClick);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRun>20000)live()});
+  window.addEventListener('online',()=>live());
+}
+function armed(btn,txt,fn){if(btn.dataset.arm){clearTimeout(+btn.dataset.arm);fn();return}const o=btn.textContent;btn.textContent=txt;btn.dataset.arm=setTimeout(()=>{btn.textContent=o;delete btn.dataset.arm},4000)}
+function dl(name,txt,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){alert('التنزيل غير متاح في هذه البيئة')}}
+const lotsKey=()=>'gd_pf_'+U.cur.id;
+function lots(){return U.cur?LS.get(lotsKey(),[]):[]}
+function syncPf(){const a=lots(),g=a.reduce((s,x)=>s+x.g,0),c=a.reduce((s,x)=>s+x.c,0);
+  $('pfG').value=g>0?+g.toFixed(4):'';$('pfC').value=c>0?+c.toFixed(2):'';
+  $('lotSum').textContent=a.length?`— ${a.length} عملية · ${f2(g)} جم · ${f0(c)} ر.س`:'';
+  $('lots').innerHTML=a.length?a.slice().reverse().map(x=>`<div class="fr"><div class="t"><span class="num">${f2(x.g)} جم · ${f2(x.c)} ر.س</span><button class="adb dg" data-del="${x.id}">حذف</button></div><div class="d">${esc(x.d||'')} ${esc(x.n||'')} · ${f2(x.c/x.g)} ر.س للجرام</div></div>`).join(''):'<div class="note">لا توجد مراكز بعد. أضف أول عملية شراء لترى القيمة والربح والتوقع.</div>';
+  update()}
+function banner(){const t=SETT().banner;$('sysB').style.display=t?'block':'none';$('sysB').textContent=t}
+function renderAcct(){if(!U.cur)return;const u=U.cur;$('acName').value=u.name;
+  $('acInfo').innerHTML=`<div class="fx"><b>${esc(u.name)}</b> <span class="chip ${u.role==='admin'?'ok':''}">${u.role==='admin'?'مدير':'مستخدم'}</span></div><div class="fx num">${esc(u.email)}</div><div class="note">أُنشئ: ${dstr(u.created)} · عدد الدخول: ${u.logins||1} · عدد عمليات المحفظة: ${lots().length}</div>`;
+  $('toAdm').style.display=u.role==='admin'?'inline-block':'none'}
+function delUser(id,self){const a=U.all(),u=a.find(x=>x.id===id);if(!u)return;
+  if(u.role==='admin'&&a.filter(x=>x.role==='admin'&&!x.disabled).length<=1&&!self)return admMsg('لا يمكن حذف المدير الوحيد');
+  if(u.role==='admin'&&a.filter(x=>x.role==='admin').length<=1&&self&&a.length>1)return $('acMsg').textContent='أنت المدير الوحيد: رقِّ مستخدماً آخر أولاً من لوحة الإدارة';
+  gdLog('del_user',id);U.save(a.filter(x=>x.id!==id));LS.del('gd_pf_'+id);if(self){U.cur=null;LS.del('gd_sess');location.hash='';location.reload()}else renderAdmin()}
+// ---- لوحة الإدارة
+function admMsg(t){const e=$('admMsg');if(e){e.textContent=t;e.style.display='block'}}
+const dayKey=t=>new Date(t+3*3600e3).toISOString().slice(0,10);
+const bars=(rows,suf)=>{const m=Math.max(1,...rows.map(r=>r[1]));return rows.length?rows.map(r=>`<div class="bar"><span class="n">${esc(r[0])}</span><span class="b"><i style="width:${Math.max(2,r[1]/m*100)}%"></i></span><span class="v num">${r[1]}${suf||''}</span></div>`).join(''):'<div class="note">لا بيانات بعد.</div>'};
+const PN={home:'الرئيسية',fc:'التوقعات',pf:'محفظتي',fa:'العوامل',oil:'النفط',usd:'الدولار',cb:'البنوك',src:'المصادر',acct:'حسابي',adm:'الإدارة'};
+function renderAdmin(){
+  const box=$('admBody');if(!(U.cur&&U.cur.role==='admin')){box.innerHTML='<div class="card note">هذه الصفحة للمدير فقط.</div>';return}
+  const us=U.all(),ev=LS.get('gd_ev',[]),now=Date.now(),D7=now-7*864e5,D30=now-30*864e5,S=SETT();
+  const act7=new Set(ev.filter(e=>e.t>D7&&e.u).map(e=>e.u)),act30=new Set(ev.filter(e=>e.t>D30&&e.u).map(e=>e.u));
+  const L={};us.forEach(u=>L[u.id]=LS.get('gd_pf_'+u.id,[]));
+  const totG=us.reduce((s,u)=>s+L[u.id].reduce((a,x)=>a+x.g,0),0),withLots=us.filter(u=>L[u.id].length).length;
+  const days=[];for(let i=13;i>=0;i--)days.push(dayKey(now-i*864e5));
+  const lg={};ev.filter(e=>e.e==='login'||e.e==='reg').forEach(e=>{const k=dayKey(e.t);lg[k]=(lg[k]||0)+1});
+  const pv={};ev.filter(e=>e.e.startsWith('page:')).forEach(e=>{const k=e.e.slice(5);pv[k]=(pv[k]||0)+1});
+  const pvRows=Object.keys(PN).filter(k=>k!=='adm').map(k=>[PN[k],pv[k]||0]).sort((a,b)=>b[1]-a[1]);
+  const uc={};ev.filter(e=>e.t>D30&&e.u&&e.e!=='live').forEach(e=>uc[e.u]=(uc[e.u]||0)+1);
+  const top=Object.entries(uc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const u=us.find(x=>x.id===id);return [u?u.name:'(محذوف)',n]});
+  const fe={};ev.filter(e=>!e.e.startsWith('page:')&&e.e!=='live'&&e.e!=='resume').forEach(e=>fe[e.e]=(fe[e.e]||0)+1);
+  const FN={login:'تسجيل دخول',reg:'إنشاء حساب',login_fail:'دخول فاشل',logout:'خروج',refresh:'تحديث يدوي',lot_add:'إضافة مركز',lot_del:'حذف مركز',del_user:'حذف حساب'};
+  const feRows=Object.entries(fe).map(([k,v])=>[FN[k]||k,v]).sort((a,b)=>b[1]-a[1]);
+  const lv=ev.filter(e=>e.e==='live').slice(-100),lvOk=lv.filter(e=>String(e.m).startsWith('1')).length,rate=lv.length?Math.round(lvOk/lv.length*100):null;
+  const avgOk=lv.length?(lv.reduce((s,e)=>s+(+String(e.m).split(':')[1]||0),0)/lv.length).toFixed(1):'—';
+  const lastOk=[...lv].reverse().find(e=>String(e.m).startsWith('1'));
+  let used=0;try{Object.keys(localStorage).filter(k=>k.startsWith('gd_')).forEach(k=>used+=localStorage.getItem(k).length*2)}catch(e){}
+  // رؤى
+  const ins=[];
+  if(pvRows.length&&pvRows[0][1]){ins.push(`أكثر الصفحات استخداماً: «${pvRows[0][0]}» (${pvRows[0][1]})، وأقلها «${pvRows[pvRows.length-1][0]}» (${pvRows[pvRows.length-1][1]}). راجع جدوى الأقل زيارة أو مكانها في التنقل.`)}
+  if(us.length>=3&&withLots/us.length<.5)ins.push(`أقل من نصف المستخدمين (${withLots} من ${us.length}) أضافوا مراكز محفظة: بسّط الإدخال أو أضف استيراداً من ملف.`);
+  if(rate!==null&&rate<80)ins.push(`نجاح التحديث الحي ${rate}% فقط في آخر ${lv.length} محاولة: الأولوية لاعتمادية المصادر (مصدر بديل أو وسيط خادم).`);
+  const inact=us.filter(u=>!act30.has(u.id)).length;if(inact&&us.length>1)ins.push(`${inact} حساب بلا نشاط خلال 30 يوماً: فكّر في تنبيهات أو تذكير.`);
+  const fl=ev.filter(e=>e.e==='login_fail').length;if(fl>5)ins.push(`${fl} محاولة دخول فاشلة مسجلة: راجع الحسابات المستهدفة أو أعد تعيين كلمات المرور.`);
+  if(!ins.length)ins.push('لا توجد بيانات كافية لاستنتاجات بعد؛ تتراكم مع الاستخدام.');
+  box.innerHTML=`<div class="hdr-note">كل الإحصاءات هنا مبنية على هذا الجهاز/المتصفح فقط، لأن التطبيق لا يملك خادماً مركزياً. لمجموع المستخدمين على أجهزة مختلفة يلزم خادم (Firebase أو Supabase)، وهذا ما أقترحه كخطوة تالية. والدور «مدير» محلي أيضاً: من يملك الجهاز يستطيع التلاعب بالتخزين.</div>
+  <div id="admMsg" class="hdr-note" style="display:none"></div>
+  <div class="grid g4">${[['المستخدمون',us.length],['نشطون 7 أيام',act7.size],['نشطون 30 يوماً',act30.size],['معطّلون',us.filter(u=>u.disabled).length],['أصحاب مراكز',withLots],['إجمالي الجرامات',f0(totG)],['الأحداث المسجلة',ev.length],['التخزين',(used/1024).toFixed(1)+' ك.ب']].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v" style="font-size:20px">${v}</div></div>`).join('')}</div>
+  <div class="card"><h2>الدخول اليومي (آخر 14 يوماً)</h2>${bars(days.map(d=>[d.slice(5),lg[d]||0]))}</div>
+  <div class="card"><h2>زيارات الصفحات</h2>${bars(pvRows)}</div>
+  <div class="card"><h2>استخدام الميزات</h2>${bars(feRows)}</div>
+  <div class="card"><h2>أنشط المستخدمين (30 يوماً)</h2>${bars(top)}</div>
+  <div class="card"><h2>صحة التحديث الحي</h2><div class="fx">نجاح جلب سعر الذهب: <b class="num">${rate===null?'—':rate+'%'}</b> من آخر ${lv.length} محاولة · متوسط المصادر الناجحة <b class="num">${avgOk}</b> · آخر نجاح: ${lastOk?dstr(lastOk.t):'—'}</div></div>
+  <div class="card"><h2>رؤى للتطوير</h2><ul>${ins.map(t=>`<li class="fx">${esc(t)}</li>`).join('')}</ul></div>
+  <div class="card"><h2>المستخدمون (${us.length})</h2>${us.map(u=>{const l=L[u.id],g=l.reduce((a,x)=>a+x.g,0),mine=ev.filter(e=>e.u===u.id).slice(-12).reverse();
+   return `<details class="bx2"><summary><b>${esc(u.name)}</b> <span class="chip ${u.role==='admin'?'ok':''}">${u.role==='admin'?'مدير':'مستخدم'}</span> ${u.disabled?'<span class="chip no">معطّل</span>':''} <span class="note num">${esc(u.email)}</span></summary>
+   <div class="note">أُنشئ ${dstr(u.created)} · آخر دخول ${dstr(u.last)} · ${u.logins||0} دخول · ${l.length} عملية · ${f2(g)} جم</div>
+   ${l.length?'<div class="note" style="margin-top:4px">'+l.map(x=>`${f2(x.g)} جم بـ ${f2(x.c)} ر.س ${esc(x.d||'')}`).join('<br>')+'</div>':''}
+   <div class="note" style="margin-top:4px">آخر الأحداث: ${mine.map(e=>esc((FN[e.e]||PN[e.e.slice(5)]||e.e))).join(' · ')||'—'}</div>
+   <div class="row" style="margin-top:6px"><button class="adb" data-a="tog" data-id="${u.id}">${u.disabled?'تفعيل':'تعطيل'}</button><button class="adb" data-a="role" data-id="${u.id}">${u.role==='admin'?'خفض إلى مستخدم':'ترقية إلى مدير'}</button><button class="adb" data-a="pw" data-id="${u.id}">إعادة كلمة المرور</button><button class="adb" data-a="exp" data-id="${u.id}">تصدير</button><button class="adb dg" data-a="del" data-id="${u.id}">حذف</button></div></details>`}).join('')}</div>
+  <div class="card"><h2>إعدادات النظام</h2>
+   <div class="row"><label class="note"><input type="checkbox" id="stReg" ${S.allowReg?'checked':''}> السماح بتسجيل حسابات جديدة</label></div>
+   <div class="row" style="margin-top:6px"><label class="note">فاصل التحديث الحي <select id="stInt">${[30,60,120,300].map(v=>`<option value="${v}" ${S.interval===v?'selected':''}>${v} ثانية</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:6px"><input id="stBan" maxlength="160" placeholder="رسالة تظهر لكل المستخدمين (اختياري)" value="${esc(S.banner)}" style="flex:1;min-width:200px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><button class="adb" data-a="saveset">حفظ</button></div></div>
+  <div class="card"><h2>إدارة البيانات</h2><div class="row"><button class="adb" data-a="expall">تصدير كل البيانات (JSON)</button><button class="adb" data-a="expcsv">تصدير المستخدمين (CSV)</button><label class="adb" style="cursor:pointer;border:1px solid var(--bd);border-radius:10px">استيراد <input type="file" id="impF" accept=".json" style="display:none"></label><button class="adb dg" data-a="clrev">مسح سجل الأحداث</button><button class="adb dg" data-a="old">حذف أحداث أقدم من 30 يوماً</button></div><div class="note">كلمات المرور لا تُصدَّر بنصها (مجرد بصمات مشفرة).</div></div>`;
+  const f=$('impF');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.users))throw 0;const cur=U.all(),ids=new Set(cur.map(x=>x.id));d.users.forEach(x=>{if(x&&x.id&&x.email&&x.hash&&!ids.has(x.id)&&!cur.some(c=>c.email===x.email))cur.push(x)});U.save(cur);Object.entries(d.lots||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!LS.get('gd_pf_'+k,null))LS.set('gd_pf_'+k,v)});if(Array.isArray(d.ev))LS.set('gd_ev',[...LS.get('gd_ev',[]),...d.ev].sort((a,b)=>a.t-b.t).slice(-3000));renderAdmin();admMsg('تم الاستيراد (الدمج بلا استبدال للحسابات الموجودة)')}catch(e){admMsg('ملف غير صالح')}};r.readAsText(f.files[0])}}
+function admClick(e){const b=e.target.closest('button[data-a]');if(!b||!(U.cur&&U.cur.role==='admin'))return;const a=b.dataset.a,id=b.dataset.id,us=U.all(),u=us.find(x=>x.id===id);
+  if(a==='tog'&&u){if(u.id===U.cur.id)return admMsg('لا يمكنك تعطيل حسابك');u.disabled=!u.disabled;U.save(us);gdLog('tog_user',id);renderAdmin()}
+  else if(a==='role'&&u){if(u.role==='admin'&&us.filter(x=>x.role==='admin').length<=1)return admMsg('لا يمكن خفض المدير الوحيد');u.role=u.role==='admin'?'user':'admin';U.save(us);if(u.id===U.cur.id){U.cur=u;afterLogin()}gdLog('role',id);renderAdmin()}
+  else if(a==='pw'&&u){armed(b,'تأكيد',async()=>{const t=uid().slice(0,10);u.salt=uid();u.hash=await hashPw(t,u.salt);U.save(us);gdLog('pw_reset',id);renderAdmin();admMsg(`كلمة مرور مؤقتة لـ ${u.email}: ${t} — أعطها للمستخدم ليغيّرها فوراً (لن تظهر ثانية)`)})}
+  else if(a==='exp'&&u)dl('gold-user-'+u.id+'.json',JSON.stringify({user:{name:u.name,email:u.email,created:u.created,last:u.last,logins:u.logins},lots:LS.get('gd_pf_'+u.id,[]),events:LS.get('gd_ev',[]).filter(x=>x.u===u.id)},null,1));
+  else if(a==='del'&&u){if(u.id===U.cur.id)return admMsg('احذف حسابك من صفحة «حسابي»');armed(b,'تأكيد الحذف',()=>delUser(u.id,false))}
+  else if(a==='saveset'){const S=SETT();S.allowReg=$('stReg').checked;S.interval=+$('stInt').value;S.banner=$('stBan').value.trim();LS.set('gd_set',S);banner();gdLog('settings');admMsg('تم حفظ الإعدادات')}
+  else if(a==='expall'){const lt={};us.forEach(x=>lt[x.id]=LS.get('gd_pf_'+x.id,[]));dl('gold-all-data.json',JSON.stringify({users:us,lots:lt,ev:LS.get('gd_ev',[]),set:SETT()},null,1))}
+  else if(a==='expcsv'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl('gold-users.csv','﻿name,email,role,created,last_login,logins,disabled,lots,grams\n'+us.map(x=>{const l=LS.get('gd_pf_'+x.id,[]);return [x.name,x.email,x.role,new Date(x.created).toISOString(),new Date(x.last).toISOString(),x.logins,x.disabled,l.length,l.reduce((s,y)=>s+y.g,0)].map(q).join(',')}).join('\n'),'text/csv')}
+  else if(a==='clrev')armed(b,'تأكيد المسح',()=>{LS.set('gd_ev',[]);renderAdmin()});
+  else if(a==='old')armed(b,'تأكيد',()=>{LS.set('gd_ev',LS.get('gd_ev',[]).filter(x=>x.t>Date.now()-30*864e5));renderAdmin()})}
+// ---- جدولة التحديث الحي
+let TM=null;
+function sched(){clearTimeout(TM);const base=SETT().interval*1000,d=fails>0?Math.min(15000*2**(fails-1),base):base;TM=setTimeout(async()=>{await live();sched()},d);window.__next=Date.now()+d}
+setInterval(()=>{const n=$('nxt');if(!n)return;const s=Math.max(0,Math.round(((window.__next||0)-Date.now())/1000));n.textContent=busy?'يجري التحديث…':'التالي بعد '+s+' ث'},1000);
+
+$('refresh').addEventListener('click',()=>{$('lastUp').className='chip wait';$('lastUp').textContent='جارٍ التحديث…';gdLog('refresh');live(true)});
+initAuth();update();sched();live();
 </script>
 <script>
 (function(){
-const P=['home','fc','pf','fa','oil','usd','cb','src'];
-function show(k){if(P.indexOf(k)<0)k='home';
+const P=['home','fc','pf','fa','oil','usd','cb','src','acct','adm'];
+function show(k){if(P.indexOf(k)<0)k='home';if(k==='adm'&&!(window.U&&U.cur&&U.cur.role==='admin'))k='home';
+ if(window.gdLog&&U.cur)gdLog('page:'+k);if(k==='adm'&&window.renderAdmin)renderAdmin();if(k==='acct'&&window.renderAcct)renderAcct();
  P.forEach(p=>{document.getElementById('p-'+p).classList.toggle('on',p===k)});
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===k));
  window.scrollTo(0,0);
