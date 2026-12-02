@@ -58,10 +58,15 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 .nav button.on{color:var(--gold)}
 .nav button.on::before{content:"";position:absolute;margin-top:-8px;width:28px;height:2px;background:var(--gold);border-radius:2px}
 @media(min-width:760px){.nav{max-width:640px;margin:0 auto;border:1px solid var(--bd);border-radius:16px 16px 0 0}}
+.un{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.un input{background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;width:140px;min-width:0}
+.ag .st{font-size:20px;font-weight:700;margin:4px 0}.ag ul{margin:6px 0;padding-inline-start:18px}.ag li{margin:4px 0;font-size:13px}
+.ag .bx{background:var(--in);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0}
+.ag h3{font-size:13.5px;margin:8px 0 2px;color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><h1>لوحة توقع الذهب حتى 2027</h1>
+<div class="top"><div class="in"><div class="un"><h1>لوحة توقع الذهب حتى 2027</h1><input id="uname" placeholder="👤 اسم المستخدم" maxlength="24" aria-label="اسم المستخدم"></div>
   <div class="sub">لا توجد مدخلات يدوية: كل قراءة تُجلب حياً من واجهات مفتوحة، وإن حُجبت تُستخدم لقطة محفوظة مع وسم واضح.</div>
   <div class="row" style="margin:8px 0"><span id="clock" class="chip" title="التوقيت الرسمي: الرياض (UTC+3)"></span><span id="lastUp" class="chip wait">جارٍ التحديث…</span><button id="refresh">تحديث الآن</button><span class="note">يتجدد تلقائياً كل دقيقة</span></div>
 
@@ -87,12 +92,19 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
     <div class="note" style="margin-top:8px">الرقم الكبير = الوسيط، والسطر الصغير = نطاق 80%. السعر الحالي: <span class="num" id="spotTxt"></span> — <span id="spotSrc"></span></div>
   </div>
 
+<div class="card ag" id="agent">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">المحلل الآلي — قراءة العوامل</h2><span class="chip ok">مجاني · قواعد محلية</span></div>
+  <div id="agBody"></div>
+</div>
 </section>
 <section class="page" id="p-fc">
 <div class="ph"><h2>التوقعات</h2><div class="note">المسار التاريخي والتوقع بنطاق 80%</div></div>
   <div class="card">
     <h2>السعر التاريخي والتوقع (مع نطاق 80%)</h2>
+    <div class="row" style="margin-bottom:8px"><label class="note">مدة التوقع <select id="fcSpan"><option value="12">12 شهراً</option><option value="18">18 شهراً</option><option value="24" selected>سنتان</option><option value="36">3 سنوات</option></select></label>
+    <label class="note">التاريخ المعروض <select id="hsSpan"><option value="12">آخر سنة</option><option value="24">آخر سنتين</option><option value="999" selected>الكل</option></select></label></div>
     <div class="ch"><canvas id="cFan"></canvas></div>
+    <div class="note" id="fcNote" style="margin-top:6px"></div>
   </div>
 
 </section>
@@ -249,7 +261,23 @@ const FACT=[
 ];
 FACT.forEach(f=>{f.tilt=f.snap;f.live=false;f.val='—';f.basis='لقطة ثابتة'});
 
-$('hz').innerHTML=BASE.map((b,i)=>`<option value="${i}" ${i==3?'selected':''}>${b.l}</option>`).join('');
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const mlab=h=>{const k=10+h;return MN[k%12]+' '+(2026+Math.floor(k/12))};
+const HZ=[];
+for(let h=1;h<=12;h++)HZ.push({g:'شهور',h,l:mlab(h)});
+['الربع الأول 2027','الربع الثاني 2027','الربع الثالث 2027','الربع الرابع 2027','الربع الأول 2028','الربع الثاني 2028','الربع الثالث 2028','الربع الرابع 2028'].forEach((n,i)=>HZ.push({g:'أرباع (نهاية الربع)',h:4+3*i,l:'نهاية '+n}));
+[[12,'بعد سنة'],[24,'بعد سنتين'],[36,'بعد 3 سنوات']].forEach(([h,n])=>HZ.push({g:'سنوات',h,l:n+' ('+mlab(h)+')'}));
+const _knots=BASE.map(b=>({h:b.h,q:b.q}));
+function baseAt(h){
+  const ex=_knots.find(k=>k.h===h);if(ex)return {h,q:ex.q.slice()};
+  if(h<12){let a=_knots[0],b=_knots[1];for(let i=0;i<_knots.length-1;i++)if(h>=_knots[i].h&&h<=_knots[i+1].h){a=_knots[i];b=_knots[i+1]}
+    const t=(h-a.h)/(b.h-a.h);return {h,q:a.q.map((v,i)=>Math.exp(Math.log(v)+(Math.log(b.q[i])-Math.log(v))*t))}}
+  const k12=_knots[3],k6=_knots[2],sl=(Math.log(k12.q[1])-Math.log(k6.q[1]))/6,m=Math.exp(Math.log(k12.q[1])+sl*(h-12)),sc=Math.sqrt(h/12);
+  return {h,q:[m*Math.exp(Math.log(k12.q[0]/k12.q[1])*sc),m,m*Math.exp(Math.log(k12.q[2]/k12.q[1])*sc)]};
+}
+const curB=()=>{const z=HZ[+$('hz').value];return Object.assign(baseAt(z.h),{l:z.l})};
+(()=>{let h='',g='';HZ.forEach((z,i)=>{if(z.g!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${z.g}">`;g=z.g}h+=`<option value="${i}" ${z.h===12&&z.g==='سنوات'?'selected':''}>${z.l}</option>`});$('hz').innerHTML=h+'</optgroup>'})();
+['fcSpan','hsSpan'].forEach(id=>$(id).addEventListener('input',update));
 $('hz').addEventListener('input',update);$('useAdj').addEventListener('input',update);
 try{const s=JSON.parse(localStorage.getItem('pf')||'null');if(s&&s.g>0&&s.c>0){$('pfG').value=s.g;$('pfC').value=s.c}}catch(e){}
 ['pfG','pfC'].forEach(id=>$(id).addEventListener('input',()=>{try{localStorage.setItem('pf',JSON.stringify({g:$('pfG').value,c:$('pfC').value}))}catch(e){}pf()}));
@@ -269,7 +297,7 @@ function shifts(){
   return {fed,iran,facs,fac:facs.reduce((a,b)=>a+b,0)/100,steps};
 }
 const total=()=>{if(!$('useAdj').checked)return 0;const S=shifts();return S.fed+S.iran+S.fac};
-const adjQ=(b,shift)=>{const ratio=spot/SNAP_SPOT,k=Math.log(1+shift)*b.h/12;return b.q.map(x=>x*ratio*Math.exp(k))};
+const adjQ=(b,shift)=>{const ratio=spot/SNAP_SPOT,k=Math.log(1+shift)*Math.min(b.h,12)/12;return b.q.map(x=>x*ratio*Math.exp(k))};
 const sg=v=>(v>=0?'+':'')+v.toFixed(1)+'%';
 
 let cFan,cFed,cTor;
@@ -282,7 +310,7 @@ function renderFacts(S){
   $('facs').innerHTML=h;
 }
 function update(){
-  const S=shifts(), shift=total(), b=BASE[+$('hz').value], q=adjQ(b,shift);
+  const S=shifts(), shift=total(), b=curB(), q=adjQ(b,shift);
   const set=(id,a,fn,m)=>{$('k_'+id).textContent=fn(a[1]*m);$('r_'+id).textContent=fn(a[0]*m)+' – '+fn(a[2]*m)};
   set('oz_usd',q,f0,1);set('oz_sar',q,f0,SAR);set('g_usd',q,f2,1/G);set('g_sar',q,f2,SAR/G);
   $('spotTxt').textContent=f2(spot)+'$ ('+f0(spot*SAR)+' ريال)';$('spotSrc').textContent=spotSrc;
@@ -296,14 +324,18 @@ function update(){
   $('irChip').className='chip '+(ST.iran.live?'ok':'wait');$('irChip').textContent=ST.iran.live?'حي':'تقدير';
   $('sum').innerHTML=`صافي التعديل على 12 شهراً: <b class="${shift>=0?'pos':'neg'} num">${sg(shift*100)}</b> = الفائدة ${sg(S.fed*100)} + إيران ${sg(S.iran*100)} + العوامل الـ12 ${sg(S.fac*100)}${$('useAdj').checked?'':' (معطّل)'}`;
   renderFacts(S);
-  const labs=[...HIST_LAB,...BASE.map(x=>x.l)], pad=a=>[...Array(HIST.length-1).fill(null),spot,...a], Q=BASE.map(x=>adjQ(x,shift));
+  const FN=+$('fcSpan').value, HN=Math.min(+$('hsSpan').value,HIST.length), hl=HIST_LAB.slice(-HN), hv=HIST.slice(-HN);
+  const fl=[],Q=[];for(let h=1;h<=FN;h++){const k=10+h;fl.push((2026+Math.floor(k/12))+'-'+String(k%12+1).padStart(2,'0'));Q.push(adjQ(baseAt(h),shift))}
+  const labs=[...hl,...fl], pad=a=>[...Array(hv.length-1).fill(null),spot,...a];
   const ds=[
-   {label:'التاريخي',data:[...HIST,...Array(4).fill(null)],borderColor:'#9aa3b2',pointRadius:0,tension:.25},
+   {label:'التاريخي',data:[...hv,...Array(FN).fill(null)],borderColor:'#9aa3b2',pointRadius:0,tension:.25},
    {label:'الحد الأدنى 10%',data:pad(Q.map(x=>x[0])),borderColor:'rgba(224,179,74,0)',pointRadius:0,fill:false},
    {label:'نطاق 80%',data:pad(Q.map(x=>x[2])),borderColor:'rgba(224,179,74,0)',backgroundColor:'rgba(224,179,74,.18)',pointRadius:0,fill:'-1'},
-   {label:'الوسيط',data:pad(Q.map(x=>x[1])),borderColor:'#e0b34a',borderDash:[6,4],pointRadius:3,tension:.2}];
+   {label:'الوسيط',data:pad(Q.map(x=>x[1])),borderColor:'#e0b34a',borderDash:[6,4],pointRadius:0,tension:.2}];
+  const L=Q[Q.length-1];
+  $('fcNote').innerHTML=`نهاية المدة (${fl[fl.length-1]}): وسيط الأونصة <b class="num">${f0(L[1])}$</b> (نطاق ${f0(L[0])}–${f0(L[2])}$) · الجرام عيار 24 <b class="num">${f2(L[1]*SAR/G)} ريال</b>.${FN>12?' ما بعد 12 شهراً امتداد إحصائي بتذبذب متزايد وأقل موثوقية؛ أثر العوامل لا يزيد بعد 12 شهراً.':''}`;
   if(!cFan){cFan=new Chart($('cFan'),{type:'line',data:{labels:labs,datasets:ds},options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{filter:i=>i.text!=='الحد الأدنى 10%'}}},scales:{x:{ticks:{maxTicksLimit:8}},y:{ticks:{callback:v=>'$'+v}}}}})}
-  else{cFan.data.datasets.forEach((d,i)=>d.data=ds[i].data);cFan.update()}
+  else{cFan.data.labels=labs;cFan.data.datasets.forEach((d,i)=>d.data=ds[i].data);cFan.update()}
   const fd=[f.h25,f.h50,f.hold,f.c25+f.c50].map(x=>Math.round(x*100));
   if(!cFed){cFed=new Chart($('cFed'),{type:'doughnut',data:{labels:['رفع 25','رفع 50','تثبيت','خفض'],datasets:[{data:fd,backgroundColor:['#e5594f','#a8322a','#9aa3b2','#3fb27f'],borderWidth:0}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}})}
   else{cFed.data.datasets[0].data=fd;cFed.update()}
@@ -312,6 +344,7 @@ function update(){
   const tdat={labels:names,datasets:[{data:vals,backgroundColor:vals.map(v=>v>=0?'#3fb27f':'#e5594f')}]};
   if(!cTor){cTor=new Chart($('cTor'),{type:'bar',data:tdat,options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>v+'%'}}}}})}
   else{cTor.data=tdat;cTor.update()}
+  agent(S,shift,curB());
   pf();
 }
 
@@ -322,7 +355,7 @@ function pf(){
   const g=+$('pfG').value||0, cost=+$('pfC').value||0, perG=spot*SAR/G;
   if(!(g>0&&cost>0)){['pf_val','pf_val2','pf_pnl','pf_pnl2','pf_be','pf_be2','pf_fv','pf_fv2'].forEach(i=>$(i).textContent='—');$('pfTxt').textContent='أدخل كميتك (جرام) وإجمالي تكلفتك لتظهر قيمة محفظتك وتوقعها. تُحفظ في متصفحك فقط.';return}
   const val=g*perG, pnl=val-cost, pct=cost?pnl/cost*100:0, avg=g?cost/g:0, beOz=avg*G/SAR;
-  const shift=total(), b=BASE[+$('hz').value], q=adjQ(b,shift), vq=q.map(x=>x*SAR/G*g), pnlF=vq[1]-cost;
+  const shift=total(), b=curB(), q=adjQ(b,shift), vq=q.map(x=>x*SAR/G*g), pnlF=vq[1]-cost;
   const sigma=Math.log(q[2]/q[0])/(2*1.2816), pProf=sigma>0?(1-phi(Math.log(beOz/q[1])/sigma))*100:NaN;
   const col=pnl>=0?'var(--up)':'var(--dn)', colF=pnlF>=0?'var(--up)':'var(--dn)';
   $('pf_val').textContent=f0(val)+' ر.س';$('pf_val2').textContent=f2(perG)+' ر.س للجرام';
@@ -428,6 +461,37 @@ async function liveRun(){
   }catch(e){}
   update();
 }
+
+// ---- المحلل الآلي (قواعد محلية، بلا خدمات مدفوعة)
+const Phi=z=>{const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+function agent(S,shift,b){
+  const q=adjQ(b,shift),m=q[1]/spot-1,sg2=(Math.log(q[2])-Math.log(q[0]))/2.563,pUp=1-Phi((Math.log(spot)-Math.log(q[1]))/sg2);
+  const items=[{n:'سعر الفائدة الأمريكية',v:S.fed*100,why:`المتوقع ${S.steps>=0?'رفع':'خفض'} بنحو ${Math.abs(S.steps).toFixed(2)} خطوة (25 ن.أ) والرفع يضغط على الذهب`},
+   {n:'إيران وهرمز',v:S.iran*100,why:`احتمال انتهاء الحرب ${Math.round(ST.iran.p*100)}% والأثر المفترض ${IR_END>0?'+':''}${IR_END}% عند الانتهاء و${IR_CONT}% عند الاستمرار`},
+   ...FACT.map((x,i)=>({n:x.n,v:S.facs[i],why:(x.val&&x.val!=='—'?`القراءة ${x.val} — `:'')+x.basis}))].filter(x=>Math.abs(x.v)>=0.05);
+  const pos=items.filter(x=>x.v>0).sort((a,c)=>c.v-a.v).slice(0,3),neg=items.filter(x=>x.v<0).sort((a,c)=>a.v-c.v).slice(0,3);
+  const on=$('useAdj').checked,sc=on?shift:0;
+  let st,cls;if(on&&m>0.03&&pUp>=0.6){st='ميل إيجابي';cls='pos'}else if(on&&m<-0.03&&pUp<=0.45){st='ميل سلبي / حذر';cls='neg'}else{st='ميل محايد';cls=''}
+  const wid=q[2]/q[0],agree=(sc>=0)===((Math.log(b.q[1]/SNAP_SPOT))>=0);
+  const conf=wid<1.35&&agree?'متوسطة':wid<1.7?'منخفضة إلى متوسطة':'منخفضة';
+  const stale=FACT.filter(x=>!x.live).length+(ST.fed.live?0:1)+(ST.iran.live?0:1);
+  const li=a=>a.length?'<ul>'+a.map(x=>`<li><b>${x.n}</b> <b class="num ${x.v>=0?'pos':'neg'}">${sg(x.v)}</b> — ${x.why}</li>`).join('')+'</ul>':'<div class="note">لا عوامل بأثر ملحوظ.</div>';
+  $('agBody').innerHTML=`<div class="st ${cls}">${st} للأفق: ${b.l}</div>
+  <div class="note">الثقة: ${conf} · احتمال أن يكون السعر أعلى من الآن ≈ <span class="num">${Math.round(pUp*100)}%</span></div>
+  <div class="bx"><h3>لماذا؟</h3><ul>
+   <li>وسيط النموذج بعد التعديل <b class="num">${f0(q[1])}$</b> للأونصة (<b class="num ${m>=0?'pos':'neg'}">${sg(m*100)}</b> عن السعر الحالي <span class="num">${f0(spot)}$</span>)، ونطاق 80% بين <span class="num">${f0(q[0])}</span> و<span class="num">${f0(q[2])}</span>.</li>
+   <li>صافي أثر الفائدة وإيران والعوامل ${on?`<b class="num ${shift>=0?'pos':'neg'}">${sg(shift*100)}</b> على 12 شهراً، يُطبَّق منه ${sg(shift*100*Math.min(b.h,12)/12)} على هذا الأفق`:'معطّل حالياً (التطبيق متوقف من مربع الاختيار)'}.</li>
+   <li>سعة النطاق (الأعلى ÷ الأدنى) <span class="num">${wid.toFixed(2)}</span>${wid>1.5?' — عدم يقين كبير فلا تُقرأ النقطة الوسطى وحدها':''}.</li></ul></div>
+  <h3>عوامل تدعم الارتفاع</h3>${li(pos)}<h3>عوامل تضغط للانخفاض</h3>${li(neg)}
+  <div class="bx"><h3>ما الذي قد يغيّر القراءة؟</h3><ul>
+   <li>قرار الفيدرالي (9 ديسمبر): كل 25 نقطة أساس رفع إضافية تضغط على الذهب بنحو ${FED_STEP}% وفق افتراض النموذج.</li>
+   <li>اتفاق إنهاء حرب إيران يضيف ${IR_END>0?'+':''}${IR_END}% وفق افتراض النموذج، واستمرارها ${IR_CONT}%.</li>
+   <li>${stale} من ${FACT.length+2} عاملاً يعتمد على لقطة لا قراءة حية، فتتحسن الدقة عند الفتح من النسخة المستضافة.</li></ul></div>
+  <div class="note">قراءة آلية مبنية على قواعد ثابتة تُطبَّق على أرقام النموذج والعوامل، ولا تستخدم أي خدمة مدفوعة. هي معلومات وليست توصية شراء أو بيع.</div>`;
+}
+// ---- اسم المستخدم
+(()=>{const DEF='';let n='';try{n=localStorage.getItem('uname')}catch(e){}if(n===null||n===undefined)n=DEF;$('uname').value=n;
+$('uname').addEventListener('input',()=>{try{localStorage.setItem('uname',$('uname').value)}catch(e){}})})();
 $('refresh').addEventListener('click',()=>{$('lastUp').className='chip wait';$('lastUp').textContent='جارٍ التحديث…';live()});
 update();live();setInterval(live,60000);
 </script>
