@@ -80,10 +80,11 @@ table{width:100%;border-collapse:collapse;font-size:12.5px}td{padding:5px 3px;bo
 <body>
 <div id="auth" style="display:none"><div class="bx">
 <h1>لوحة الذهب</h1><div class="note" style="text-align:center">إدارة المحفظة وتوقع أسعار الذهب</div>
-<div class="tabs"><button id="tLogin" class="on">دخول</button><button id="tReg">إنشاء حساب</button></div>
+<div class="tabs"><button id="tOtp" style="display:none">كود البريد</button><button id="tLogin" class="on">كلمة المرور</button><button id="tReg">حساب جديد</button></div>
 <div id="fReg" style="display:none"><label class="note">الاسم</label><input id="aName" maxlength="30" autocomplete="name"></div>
 <label class="note">البريد الإلكتروني</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
-<label class="note">كلمة المرور</label><input id="aPw" type="password" autocomplete="current-password">
+<div id="fPw"><label class="note">كلمة المرور</label><input id="aPw" type="password" autocomplete="current-password"></div>
+<div id="fCode" style="display:none"><label class="note">الكود المرسل إلى بريدك</label><input id="aCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"><div class="note"><a href="#" id="aResend" style="color:var(--gold)">إعادة إرسال الكود</a> <span id="aCd"></span></div></div>
 <div id="fReg2" style="display:none"><label class="note">تأكيد كلمة المرور (8 أحرف على الأقل)</label><input id="aPw2" type="password" autocomplete="new-password"></div>
 <div id="aErr" class="note neg" style="min-height:20px"></div>
 <button class="go" id="aGo">دخول</button>
@@ -618,6 +619,7 @@ function agent(S,shift,b){
 }
 // ---- اسم المستخدم
 // ===== الحسابات والإدارة والمحفظة (محلياً على الجهاز) =====
+const SB_URL='', SB_KEY='';
 const DEF_NAME='', SEED=[];
 const MEM={};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in MEM?MEM[k]:d):JSON.parse(v)}catch(e){return k in MEM?MEM[k]:d}},
@@ -626,13 +628,39 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?(k in MEM?
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 var U={all:()=>LS.get('gd_users',[]),save:a=>LS.set('gd_users',a),cur:null};
-const SETT=()=>Object.assign({allowReg:true,interval:60,banner:''},LS.get('gd_set',{}));
+const SETT=()=>Object.assign({allowReg:true,interval:60,banner:'',sbUrl:'',sbKey:''},LS.get('gd_set',{}));
 function gdLog(e,m){const a=LS.get('gd_ev',[]);a.push({t:Date.now(),u:U.cur?U.cur.id:null,e,m:m||''});if(a.length>3000)a.splice(0,a.length-3000);LS.set('gd_ev',a)}
 const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function hashPw(pw,salt){if(!(window.crypto&&crypto.subtle))throw 'المتصفح لا يدعم التشفير المطلوب (افتح الصفحة عبر https)';
   const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
 const dstr=t=>t?new Date(t).toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'}):'—';
+
+// ---- تحقق بكود البريد (Supabase Auth عبر REST)
+const sbCfg=()=>{const S=SETT();return{url:(SB_URL||S.sbUrl||'').trim().replace(/\/$/,''),key:(SB_KEY||S.sbKey||'').trim()}};
+async function sbCall(path,body){const c=sbCfg();if(!c.url||!c.key)throw 'خدمة البريد غير مضبوطة';
+  let r;try{r=await fetch(c.url+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key},body:JSON.stringify(body)})}catch(e){throw 'تعذر الاتصال بخدمة البريد'}
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw (j.msg||j.error_description||j.message||('خطأ '+r.status));return j}
+let otpStage=0,otpAt=0,otpTries=0;
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+async function otpSend(email){email=email.trim().toLowerCase();if(!validEmail(email))throw 'بريد إلكتروني غير صالح';
+  const a=U.all();if(a.length&&!a.some(x=>x.email===email)&&!SETT().allowReg)throw 'التسجيل مغلق من المدير';
+  if(a.some(x=>x.email===email&&x.disabled))throw 'هذا الحساب معطّل من المدير';
+  if(Date.now()-otpAt<60000)throw 'انتظر '+Math.ceil((60000-(Date.now()-otpAt))/1000)+' ثانية قبل إعادة الإرسال';
+  await sbCall('otp',{email,create_user:true});otpAt=Date.now();otpStage=1;otpTries=0;otpUI()}
+async function otpVerify(email,code){email=email.trim().toLowerCase();code=code.replace(/\s/g,'');
+  if(otpTries>=5)throw 'محاولات كثيرة، اطلب كوداً جديداً';otpTries++;
+  if(!/^\d{4,10}$/.test(code))throw 'أدخل الكود المكوّن من أرقام فقط';
+  const j=await sbCall('verify',{type:'email',email,token:code});
+  if(!j.user||String(j.user.email||'').toLowerCase()!==email)throw 'تعذر التحقق من الكود';
+  const a=U.all();let u=a.find(x=>x.email===email),isNew=false;
+  if(u&&u.disabled)throw 'هذا الحساب معطّل من المدير';
+  if(!u){if(a.length&&!SETT().allowReg)throw 'التسجيل مغلق من المدير';isNew=true;u={id:uid(),email,name:email.split('@')[0],salt:'',hash:'',role:a.length?'user':'admin',created:Date.now(),last:Date.now(),logins:0,disabled:false};a.push(u);
+    if(a.length===1&&SEED.length)LS.set('gd_pf_'+u.id,SEED.map(x=>Object.assign({},x,{id:uid()})))}
+  u.sb=j.user.id;u.last=Date.now();u.logins=(u.logins||0)+1;u.verified=true;U.save(a);otpStage=0;setSession(u);gdLog(isNew?'reg':'login')}
+function otpUI(){const o=authMode==='otp';$('fCode').style.display=o&&otpStage===1?'block':'none';$('aGo').textContent=o?(otpStage===1?'تأكيد الكود':'إرسال الكود إلى بريدي'):($('aGo').textContent);
+  if(o)$('aEmail').readOnly=otpStage===1;else $('aEmail').readOnly=false}
+setInterval(()=>{const e=$('aCd');if(!e)return;const s=Math.ceil((60000-(Date.now()-otpAt))/1000);e.textContent=otpStage===1&&s>0?'('+s+' ث)':''},1000);
 const FAILS={};
 function setSession(u){U.cur=u;LS.set('gd_sess',{id:u.id});$('auth').style.display='none';afterLogin()}
 function afterLogin(){const u=U.cur;$('uBtn').textContent='👤 '+u.name+(u.role==='admin'?' · مدير':'');syncPf();banner();renderAcct()}
@@ -658,15 +686,19 @@ async function login(email,pw){
 function logout(){gdLog('logout');U.cur=null;LS.del('gd_sess');$('uBtn').textContent='👤 دخول';$('pfG').value='';$('pfC').value='';update();showAuth()}
 function showAuth(){$('auth').style.display='flex';$('aErr').textContent='';$('aPw').value='';$('aPw2').value=''}
 let authMode='login';
-function authTab(m){authMode=m;$('tLogin').classList.toggle('on',m==='login');$('tReg').classList.toggle('on',m==='reg');$('fReg').style.display=$('fReg2').style.display=m==='reg'?'block':'none';$('aGo').textContent=m==='reg'?'إنشاء الحساب':'دخول';$('aPw').autocomplete=m==='reg'?'new-password':'current-password';$('aErr').textContent='';
+function authTab(m){authMode=m;const o=m==='otp';['tOtp','tLogin','tReg'].forEach((id,i)=>$(id).classList.toggle('on',['otp','login','reg'][i]===m));
+  $('fReg').style.display=$('fReg2').style.display=m==='reg'?'block':'none';$('fPw').style.display=o?'none':'block';
+  $('aGo').textContent=m==='reg'?'إنشاء الحساب':o?'إرسال الكود إلى بريدي':'دخول';$('aPw').autocomplete=m==='reg'?'new-password':'current-password';$('aErr').textContent='';otpStage=0;otpUI();
   if(m==='reg'&&!$('aName').value&&!U.all().length)$('aName').value=DEF_NAME}
 function initAuth(){
-  $('tLogin').onclick=()=>authTab('login');$('tReg').onclick=()=>authTab('reg');
-  $('aGo').onclick=async()=>{$('aErr').textContent='';$('aGo').disabled=true;try{if(authMode==='reg')await register($('aEmail').value,$('aName').value,$('aPw').value,$('aPw2').value);else await login($('aEmail').value,$('aPw').value)}catch(e){$('aErr').textContent=String(e)}finally{$('aGo').disabled=false}};
-  ['aEmail','aPw','aPw2','aName'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()}));
+  $('tOtp').onclick=()=>authTab('otp');$('tLogin').onclick=()=>authTab('login');$('tReg').onclick=()=>authTab('reg');
+  const hasSb=!!(sbCfg().url&&sbCfg().key);$('tOtp').style.display=hasSb?'block':'none';
+  $('aGo').onclick=async()=>{$('aErr').textContent='';$('aGo').disabled=true;try{if(authMode==='otp'){if(otpStage===0){await otpSend($('aEmail').value);$('aErr').className='note pos';$('aErr').textContent='أُرسل الكود إلى بريدك (تحقق من الرسائل غير المرغوبة)'}else await otpVerify($('aEmail').value,$('aCode').value)}else if(authMode==='reg')await register($('aEmail').value,$('aName').value,$('aPw').value,$('aPw2').value);else await login($('aEmail').value,$('aPw').value)}catch(e){$('aErr').className='note neg';$('aErr').textContent=String(e)}finally{$('aGo').disabled=false}};
+  $('aResend').onclick=async ev=>{ev.preventDefault();try{await otpSend($('aEmail').value);$('aErr').className='note pos';$('aErr').textContent='أُعيد إرسال الكود'}catch(e){$('aErr').className='note neg';$('aErr').textContent=String(e)}};
+  ['aEmail','aPw','aPw2','aName','aCode'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')$('aGo').click()}));
   $('aReset').onclick=e=>{e.preventDefault();if($('aReset').dataset.a){Object.keys(localStorage).filter(k=>k.startsWith('gd_')).forEach(k=>localStorage.removeItem(k));location.reload()}else{$('aReset').dataset.a=1;$('aReset').textContent='اضغط مرة أخرى للتأكيد: سيُمسح كل شيء';setTimeout(()=>{delete $('aReset').dataset.a;$('aReset').textContent='إعادة ضبط التطبيق ومسح كل بياناته من هذا الجهاز'},4000)}};
   $('uBtn').onclick=()=>{location.hash=U.cur?'acct':''};
-  const a=U.all();authTab(a.length?'login':'reg');
+  const a=U.all();authTab(hasSb?'otp':(a.length?'login':'reg'));
   const ss=LS.get('gd_sess',null),u=ss&&a.find(x=>x.id===ss.id&&!x.disabled);
   if(u){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
   // حساب
@@ -750,6 +782,7 @@ function renderAdmin(){
   <div class="card"><h2>إعدادات النظام</h2>
    <div class="row"><label class="note"><input type="checkbox" id="stReg" ${S.allowReg?'checked':''}> السماح بتسجيل حسابات جديدة</label></div>
    <div class="row" style="margin-top:6px"><label class="note">فاصل التحديث الحي <select id="stInt">${[30,60,120,300].map(v=>`<option value="${v}" ${S.interval===v?'selected':''}>${v} ثانية</option>`).join('')}</select></label></div>
+   <div class="row" style="margin-top:6px"><input id="stSbU" placeholder="رابط مشروع Supabase (اختياري، لهذا الجهاز)" value="${esc(S.sbUrl)}" style="flex:1;min-width:200px;direction:ltr;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><input id="stSbK" placeholder="المفتاح العام anon" value="${esc(S.sbKey)}" style="flex:1;min-width:200px;direction:ltr;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"></div>
    <div class="row" style="margin-top:6px"><input id="stBan" maxlength="160" placeholder="رسالة تظهر لكل المستخدمين (اختياري)" value="${esc(S.banner)}" style="flex:1;min-width:200px;background:var(--in);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 8px"><button class="adb" data-a="saveset">حفظ</button></div></div>
   <div class="card"><h2>إدارة البيانات</h2><div class="row"><button class="adb" data-a="expall">تصدير كل البيانات (JSON)</button><button class="adb" data-a="expcsv">تصدير المستخدمين (CSV)</button><label class="adb" style="cursor:pointer;border:1px solid var(--bd);border-radius:10px">استيراد <input type="file" id="impF" accept=".json" style="display:none"></label><button class="adb dg" data-a="clrev">مسح سجل الأحداث</button><button class="adb dg" data-a="old">حذف أحداث أقدم من 30 يوماً</button></div><div class="note">كلمات المرور لا تُصدَّر بنصها (مجرد بصمات مشفرة).</div></div>`;
   const f=$('impF');if(f)f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.users))throw 0;const cur=U.all(),ids=new Set(cur.map(x=>x.id));d.users.forEach(x=>{if(x&&x.id&&x.email&&x.hash&&!ids.has(x.id)&&!cur.some(c=>c.email===x.email))cur.push(x)});U.save(cur);Object.entries(d.lots||{}).forEach(([k,v])=>{if(Array.isArray(v)&&!LS.get('gd_pf_'+k,null))LS.set('gd_pf_'+k,v)});if(Array.isArray(d.ev))LS.set('gd_ev',[...LS.get('gd_ev',[]),...d.ev].sort((a,b)=>a.t-b.t).slice(-3000));renderAdmin();admMsg('تم الاستيراد (الدمج بلا استبدال للحسابات الموجودة)')}catch(e){admMsg('ملف غير صالح')}};r.readAsText(f.files[0])}}
@@ -759,7 +792,7 @@ function admClick(e){const b=e.target.closest('button[data-a]');if(!b||!(U.cur&&
   else if(a==='pw'&&u){armed(b,'تأكيد',async()=>{const t=uid().slice(0,10);u.salt=uid();u.hash=await hashPw(t,u.salt);U.save(us);gdLog('pw_reset',id);renderAdmin();admMsg(`كلمة مرور مؤقتة لـ ${u.email}: ${t} — أعطها للمستخدم ليغيّرها فوراً (لن تظهر ثانية)`)})}
   else if(a==='exp'&&u)dl('gold-user-'+u.id+'.json',JSON.stringify({user:{name:u.name,email:u.email,created:u.created,last:u.last,logins:u.logins},lots:LS.get('gd_pf_'+u.id,[]),events:LS.get('gd_ev',[]).filter(x=>x.u===u.id)},null,1));
   else if(a==='del'&&u){if(u.id===U.cur.id)return admMsg('احذف حسابك من صفحة «حسابي»');armed(b,'تأكيد الحذف',()=>delUser(u.id,false))}
-  else if(a==='saveset'){const S=SETT();S.allowReg=$('stReg').checked;S.interval=+$('stInt').value;S.banner=$('stBan').value.trim();LS.set('gd_set',S);banner();gdLog('settings');admMsg('تم حفظ الإعدادات')}
+  else if(a==='saveset'){const S=SETT();S.allowReg=$('stReg').checked;S.interval=+$('stInt').value;S.banner=$('stBan').value.trim();S.sbUrl=$('stSbU').value.trim();S.sbKey=$('stSbK').value.trim();LS.set('gd_set',S);banner();gdLog('settings');admMsg('تم حفظ الإعدادات')}
   else if(a==='expall'){const lt={};us.forEach(x=>lt[x.id]=LS.get('gd_pf_'+x.id,[]));dl('gold-all-data.json',JSON.stringify({users:us,lots:lt,ev:LS.get('gd_ev',[]),set:SETT()},null,1))}
   else if(a==='expcsv'){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';dl('gold-users.csv','﻿name,email,role,created,last_login,logins,disabled,lots,grams\n'+us.map(x=>{const l=LS.get('gd_pf_'+x.id,[]);return [x.name,x.email,x.role,new Date(x.created).toISOString(),new Date(x.last).toISOString(),x.logins,x.disabled,l.length,l.reduce((s,y)=>s+y.g,0)].map(q).join(',')}).join('\n'),'text/csv')}
   else if(a==='clrev')armed(b,'تأكيد المسح',()=>{LS.set('gd_ev',[]);renderAdmin()});
