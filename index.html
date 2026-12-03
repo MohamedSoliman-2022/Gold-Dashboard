@@ -741,7 +741,7 @@ function initAuth(){
   const ss=LS.get('gd_sess',null),u=ss&&a.find(x=>x.id===ss.id&&!x.disabled);
   const cs=hasSb&&CLS.get();
   if(cs){(async()=>{try{await cloudSession(cs.uid,false)}catch(e){if(cs.profile&&!/معطّل|ملف|انتهت|SQL/.test(String(e))){U.cur=profToUser(cs.profile);U.cur.cloud=true;$('auth').style.display='none';afterLogin()}else{CLS.clear();showAuth();$('aErr').className='note neg';$('aErr').textContent=String(e)}}})()}
-  else if(u){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
+  else if(u&&!hasSb){U.cur=u;$('auth').style.display='none';afterLogin();gdLog('resume')}else showAuth();
   // حساب
   $('acSave').onclick=()=>{const n=$('acName').value.trim();if(!n)return;if(U.cur.cloud){rest('PATCH','profiles?id=eq.'+U.cur.id,{name:n},{Prefer:'return=minimal'}).then(()=>{U.cur.name=n;afterLogin()}).catch(e=>$('acMsg').textContent=String(e));return}const a=U.all(),u=a.find(x=>x.id===U.cur.id);u.name=n;U.save(a);U.cur=u;afterLogin()};
   $('pwGo').onclick=async()=>{const m=$('pwMsg');try{const a=U.all(),u=a.find(x=>x.id===U.cur.id);if((await hashPw($('pwOld').value,u.salt))!==u.hash)throw 'كلمة المرور الحالية غير صحيحة';if($('pwNew').value.length<8)throw 'الجديدة 8 أحرف على الأقل';u.salt=uid();u.hash=await hashPw($('pwNew').value,u.salt);U.save(a);U.cur=u;$('pwOld').value=$('pwNew').value='';m.className='note pos';m.textContent='تم تغيير كلمة المرور'}catch(e){m.className='note neg';m.textContent=String(e)}};
