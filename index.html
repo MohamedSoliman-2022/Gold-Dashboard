@@ -673,8 +673,8 @@ async function cloudSession(uidv,fresh){
   if(p.disabled){CLS.clear();throw 'هذا الحساب معطّل من المدير'}
   const u=profToUser(p);u.cloud=true;
   try{const st=await rest('GET','app_settings?id=eq.1&select=*');if(st&&st[0]){const S=SETT();S.allowReg=st[0].allow_reg;S.banner=st[0].banner||'';S.interval=st[0].interval_s||60;LS.set('gd_set',S)}}catch(e){}
-  let ls=await rest('GET','lots?select=*&order=created_at');
-  if(!ls.length&&SEED.length&&p.role==='admin'&&(p.logins||0)<=1){for(const x of SEED)await rest('POST','lots',{user_id:p.id,grams:x.g,cost:x.c,note:x.n},{Prefer:'return=minimal'});ls=await rest('GET','lots?select=*&order=created_at')}
+  let ls=await rest('GET','lots?select=*&user_id=eq.'+uidv+'&order=created_at');
+  if(!ls.length&&SEED.length&&p.role==='admin'&&(p.logins||0)<=1){for(const x of SEED)await rest('POST','lots',{user_id:p.id,grams:x.g,cost:x.c,note:x.n},{Prefer:'return=minimal'});ls=await rest('GET','lots?select=*&user_id=eq.'+uidv+'&order=created_at')}
   LS.set('gd_pf_'+u.id,ls.map(mapLot));
   const s=CLS.get()||{};s.profile=p;CLS.set(s);
   if(fresh)rpc('touch_login').catch(()=>{});
